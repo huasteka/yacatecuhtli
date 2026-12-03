@@ -27,3 +27,6 @@ src/main/resources/static/
 ### NodeJS ###
 node/
 node_modules/
+
+### Claude Code ###
+.claude/.last-green-tests
