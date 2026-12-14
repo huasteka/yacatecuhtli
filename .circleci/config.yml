@@ -12,10 +12,6 @@ jobs:
       # Specify the version you desire here
       # See: https://circleci.com/developer/images/image/cimg/base
       - image: cimg/openjdk:25.0.5
-    
-    environment:
-      JACOCO_SOURCE_PATH: src/main/java
-      CC_TEST_REPORTER_ID: caa0ad40684e3e136862b55f0a35bc7fa5c6f51827cd6b02b28b8ff308bf3ab1
 
     # Add steps to the job
     # See: https://circleci.com/docs/jobs-steps/#steps-overview & https://circleci.com/docs/configuration-reference/#steps
@@ -26,18 +22,8 @@ jobs:
           name: "Enable Maven Wrapper"
           command: chmod +x ./mvnw
       - run:
-          name: "Setup Code Climate"
-          command: |
-            curl -L https://codeclimate.com/downloads/test-reporter/test-reporter-latest-linux-amd64 > ./cc-test-reporter
-            chmod +x ./cc-test-reporter
-      - run:
-          name: "Generate Coverage Report"
+          name: "Build and Test"
           command: ./mvnw test -Dskip.npm
-      - run:
-          name: "Upload Coverage Report"
-          command: |
-            ./cc-test-reporter format-coverage target/site/jacoco/jacoco.xml --input-type jacoco
-            ./cc-test-reporter upload-coverage
 
 # Orchestrate jobs using workflows
 # See: https://circleci.com/docs/workflows/ & https://circleci.com/docs/configuration-reference/#workflows
