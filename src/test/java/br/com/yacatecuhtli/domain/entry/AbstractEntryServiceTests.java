@@ -1,17 +1,19 @@
 package br.com.yacatecuhtli.domain.entry;
 
+import org.springframework.context.annotation.Import;
 import br.com.yacatecuhtli.domain.account.balance.AbstractAccountBalanceServiceTests;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
+@Import({EntryValidator.class, EntryConverter.class, EntryService.class})
 public abstract class AbstractEntryServiceTests extends AbstractAccountBalanceServiceTests {
 
-    @SpyBean
+    @MockitoSpyBean
     protected EntryValidator entryValidator;
 
-    @SpyBean
+    @MockitoSpyBean
     protected EntryConverter entryConverter;
 
-    @SpyBean
+    @MockitoSpyBean
     protected EntryService entryService;
 
 }

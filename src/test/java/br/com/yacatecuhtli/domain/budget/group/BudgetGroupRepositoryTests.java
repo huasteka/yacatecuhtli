@@ -1,16 +1,13 @@
 package br.com.yacatecuhtli.domain.budget.group;
 
+import org.hamcrest.MatcherAssert;
 import br.com.yacatecuhtli.core.AbstractRepositorySpec;
 import br.com.yacatecuhtli.template.BudgetGroupTemplateLoader;
 import org.hamcrest.Matchers;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
-@RunWith(SpringRunner.class)
 @DataJpaTest
 public class BudgetGroupRepositoryTests extends AbstractRepositorySpec {
 
@@ -21,7 +18,7 @@ public class BudgetGroupRepositoryTests extends AbstractRepositorySpec {
     public void shouldFindByName() {
         BudgetGroup budgetGroup = createPersistedObject(BudgetGroup.class, BudgetGroupTemplateLoader.VALID_BUDGET_GROUP_TEMPLATE);
         BudgetGroup savedBudgetGroup = this.budgetGroupRepository.findByNameLikeIgnoreCase(budgetGroup.getName().toUpperCase());
-        Assert.assertThat(savedBudgetGroup.getId(), Matchers.equalTo(budgetGroup.getId()));
+        MatcherAssert.assertThat(savedBudgetGroup.getId(), Matchers.equalTo(budgetGroup.getId()));
     }
 
 }

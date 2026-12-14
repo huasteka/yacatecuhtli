@@ -2,7 +2,7 @@ package br.com.yacatecuhtli;
 
 import br.com.six2six.fixturefactory.Fixture;
 import br.com.six2six.fixturefactory.loader.FixtureFactoryLoader;
-import org.junit.Before;
+import org.junit.jupiter.api.BeforeEach;
 import org.mockito.MockitoAnnotations;
 
 import java.util.List;
@@ -11,9 +11,9 @@ public abstract class AbstractApplicationSpec {
 
     private static final String FIXTURE_TEMPLATE_PACKAGE = "br.com.yacatecuhtli.template";
 
-    @Before
+    @BeforeEach
     public void setUp() {
-        MockitoAnnotations.initMocks(this);
+        MockitoAnnotations.openMocks(this);
         FixtureFactoryLoader.loadTemplates(FIXTURE_TEMPLATE_PACKAGE);
     }
 

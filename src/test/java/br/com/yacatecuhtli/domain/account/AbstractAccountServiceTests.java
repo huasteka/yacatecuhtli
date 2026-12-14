@@ -1,17 +1,19 @@
 package br.com.yacatecuhtli.domain.account;
 
+import org.springframework.context.annotation.Import;
 import br.com.yacatecuhtli.core.AbstractRepositorySpec;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
+@Import({AccountValidator.class, AccountConverter.class, AccountService.class})
 public abstract class AbstractAccountServiceTests extends AbstractRepositorySpec {
 
-    @SpyBean
+    @MockitoSpyBean
     protected AccountValidator accountValidator;
 
-    @SpyBean
+    @MockitoSpyBean
     protected AccountConverter accountConverter;
 
-    @SpyBean
+    @MockitoSpyBean
     protected AccountService accountService;
 
 }

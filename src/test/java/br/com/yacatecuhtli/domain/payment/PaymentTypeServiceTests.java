@@ -1,21 +1,18 @@
 package br.com.yacatecuhtli.domain.payment;
 
+import org.hamcrest.MatcherAssert;
 import br.com.yacatecuhtli.domain.account.Account;
 import br.com.yacatecuhtli.domain.account.AccountJson;
 import br.com.yacatecuhtli.template.AccountTemplateLoader;
 import br.com.yacatecuhtli.template.PaymentTypeTemplateLoader;
-import com.github.javafaker.Faker;
+import net.datafaker.Faker;
 import org.hamcrest.Matchers;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.List;
 
-@RunWith(SpringRunner.class)
 @DataJpaTest
 public class PaymentTypeServiceTests extends AbstractPaymentTypeServiceTests {
 
@@ -23,12 +20,12 @@ public class PaymentTypeServiceTests extends AbstractPaymentTypeServiceTests {
     public void shouldListPaymentTypes() {
         int paymentTypeQuantity = 10;
         List<PaymentType> paymentTypeList = createPersistedObjectList(PaymentType.class, PaymentTypeTemplateLoader.VALID_PAYMENT_TYPE_TEMPLATE, paymentTypeQuantity);
-        List<PaymentTypeJson> resultSet = paymentTypeService.findAll(new PageRequest(0, 10)).getResult();
-        Assert.assertThat(resultSet.size(), Matchers.equalTo(paymentTypeQuantity));
+        List<PaymentTypeJson> resultSet = paymentTypeService.findAll(PageRequest.of(0, 10)).getResult();
+        MatcherAssert.assertThat(resultSet.size(), Matchers.equalTo(paymentTypeQuantity));
         for (PaymentType paymentType : paymentTypeList) {
             resultSet.stream()
                     .filter(result -> paymentType.getId().compareTo(result.getId()) == 0)
-                    .forEach(result -> Assert.assertThat(result, Matchers.samePropertyValuesAs(paymentType.toJson())));
+                    .forEach(result -> MatcherAssert.assertThat(result, Matchers.samePropertyValuesAs(paymentType.toJson())));
         }
     }
 
@@ -37,8 +34,8 @@ public class PaymentTypeServiceTests extends AbstractPaymentTypeServiceTests {
         PaymentType savedPaymentType = createPersistedObject(PaymentType.class, PaymentTypeTemplateLoader.VALID_PAYMENT_TYPE_TEMPLATE);
         int savedPaymentTypeId = savedPaymentType.getId();
         PaymentTypeJson result = paymentTypeService.findOne(savedPaymentTypeId);
-        Assert.assertThat(result.getId(), Matchers.equalTo(savedPaymentTypeId));
-        Assert.assertThat(result, Matchers.samePropertyValuesAs(savedPaymentType.toJson()));
+        MatcherAssert.assertThat(result.getId(), Matchers.equalTo(savedPaymentTypeId));
+        MatcherAssert.assertThat(result, Matchers.samePropertyValuesAs(savedPaymentType.toJson()));
     }
 
     @Test
@@ -46,10 +43,10 @@ public class PaymentTypeServiceTests extends AbstractPaymentTypeServiceTests {
         AccountJson validAccount = createPersistedObject(Account.class, AccountTemplateLoader.VALID_ACCOUNT_TEMPLATE).toJson();
         PaymentTypeJson payload = createObject(PaymentTypeJson.class, PaymentTypeTemplateLoader.VALID_PAYMENT_TYPE_TEMPLATE);
         payload.setPaymentAccount(validAccount);
-        Assert.assertThat(payload.getId(), Matchers.nullValue());
+        MatcherAssert.assertThat(payload.getId(), Matchers.nullValue());
         PaymentTypeJson savedPaymentType = paymentTypeService.save(payload);
-        Assert.assertThat(savedPaymentType, Matchers.notNullValue());
-        Assert.assertThat(savedPaymentType.getId(), Matchers.notNullValue());
+        MatcherAssert.assertThat(savedPaymentType, Matchers.notNullValue());
+        MatcherAssert.assertThat(savedPaymentType.getId(), Matchers.notNullValue());
     }
 
     @Test
@@ -59,7 +56,7 @@ public class PaymentTypeServiceTests extends AbstractPaymentTypeServiceTests {
         payload.setName(new Faker().lorem().characters(15));
         paymentTypeService.update(payload.getId(), payload);
         PaymentType updatedPaymentType = getObject(PaymentType.class, payload.getId());
-        Assert.assertThat(oldName, Matchers.not(Matchers.equalToIgnoringCase(updatedPaymentType.getName())));
+        MatcherAssert.assertThat(oldName, Matchers.not(Matchers.equalToIgnoringCase(updatedPaymentType.getName())));
     }
 
     @Test
@@ -67,7 +64,7 @@ public class PaymentTypeServiceTests extends AbstractPaymentTypeServiceTests {
         Integer paymentTypeId = createPersistedObject(PaymentType.class, PaymentTypeTemplateLoader.VALID_PAYMENT_TYPE_TEMPLATE).getId();
         paymentTypeService.destroy(paymentTypeId);
         PaymentType deleted = getObject(PaymentType.class, paymentTypeId);
-        Assert.assertThat(deleted, Matchers.nullValue());
+        MatcherAssert.assertThat(deleted, Matchers.nullValue());
     }
 
 }

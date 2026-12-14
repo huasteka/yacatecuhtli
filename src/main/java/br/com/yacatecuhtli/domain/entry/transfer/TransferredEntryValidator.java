@@ -39,7 +39,7 @@ public class TransferredEntryValidator extends VoidValidator<AccountTransferJson
         if (accountTransfer.getSourceAccountId() == null) {
             exception.addMessage(TransferredEntryMessageCode.TRANSFERRED_ENTRY_SOURCE_ACCOUNT_IS_BLANK);
         } else {
-            Account source = accountRepository.findOne(accountTransfer.getSourceAccountId());
+            Account source = accountRepository.findById(accountTransfer.getSourceAccountId()).orElse(null);
             if (source == null) {
                 exception.addMessage(TransferredEntryMessageCode.TRANSFERRED_ENTRY_SOURCE_ACCOUNT_IS_UNAVAILABLE);
             }
@@ -50,7 +50,7 @@ public class TransferredEntryValidator extends VoidValidator<AccountTransferJson
         if (accountTransfer.getTargetAccountId() == null) {
             exception.addMessage(TransferredEntryMessageCode.TRANSFERRED_ENTRY_TARGET_ACCOUNT_IS_BLANK);
         } else {
-            Account target = accountRepository.findOne(accountTransfer.getTargetAccountId());
+            Account target = accountRepository.findById(accountTransfer.getTargetAccountId()).orElse(null);
             if (target == null) {
                 exception.addMessage(TransferredEntryMessageCode.TRANSFERRED_ENTRY_TARGET_ACCOUNT_IS_UNAVAILABLE);
             }
@@ -61,7 +61,7 @@ public class TransferredEntryValidator extends VoidValidator<AccountTransferJson
         if (accountTransfer.getPaymentTypeId() == null) {
             exception.addMessage(TransferredEntryMessageCode.TRANSFERRED_ENTRY_PAYMENT_TYPE_IS_BLANK);
         } else {
-            PaymentType paymentType = paymentTypeRepository.findOne(accountTransfer.getPaymentTypeId());
+            PaymentType paymentType = paymentTypeRepository.findById(accountTransfer.getPaymentTypeId()).orElse(null);
             if (paymentType == null) {
                 exception.addMessage(TransferredEntryMessageCode.TRANSFERRED_ENTRY_PAYMENT_TYPE_IS_UNAVAILABLE);
             }

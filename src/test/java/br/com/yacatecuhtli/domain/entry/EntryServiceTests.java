@@ -1,5 +1,7 @@
 package br.com.yacatecuhtli.domain.entry;
 
+import java.time.temporal.ChronoUnit;
+import org.hamcrest.MatcherAssert;
 import br.com.yacatecuhtli.core.json.JsonPagedResponse;
 import br.com.yacatecuhtli.domain.account.Account;
 import br.com.yacatecuhtli.domain.account.AccountJson;
@@ -8,20 +10,15 @@ import br.com.yacatecuhtli.domain.payment.PaymentTypeJson;
 import br.com.yacatecuhtli.template.AccountTemplateLoader;
 import br.com.yacatecuhtli.template.EntryTemplateLoader;
 import br.com.yacatecuhtli.template.PaymentTypeTemplateLoader;
-import org.apache.commons.lang3.time.DateUtils;
 import org.hamcrest.Matchers;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 import org.springframework.data.domain.PageRequest;
-import org.springframework.test.context.junit4.SpringRunner;
 
 import java.util.Date;
 import java.util.List;
 import java.util.function.Function;
 
-@RunWith(SpringRunner.class)
 @DataJpaTest
 public class EntryServiceTests extends AbstractEntryServiceTests {
 
@@ -44,12 +41,12 @@ public class EntryServiceTests extends AbstractEntryServiceTests {
         payload.setAccount(operationAccount);
         payload.setPaymentType(operationPaymentType);
 
-        Assert.assertThat(payload.getId(), Matchers.nullValue());
+        MatcherAssert.assertThat(payload.getId(), Matchers.nullValue());
         EntryJson savedEntry = functionTest.apply(payload);
-        Assert.assertThat(savedEntry, Matchers.notNullValue());
-        Assert.assertThat(savedEntry.getId(), Matchers.notNullValue());
-        Assert.assertThat(savedEntry.getAccount().getId(), Matchers.equalTo(operationAccount.getId()));
-        Assert.assertThat(savedEntry.getPaymentType().getId(), Matchers.equalTo(operationPaymentType.getId()));
+        MatcherAssert.assertThat(savedEntry, Matchers.notNullValue());
+        MatcherAssert.assertThat(savedEntry.getId(), Matchers.notNullValue());
+        MatcherAssert.assertThat(savedEntry.getAccount().getId(), Matchers.equalTo(operationAccount.getId()));
+        MatcherAssert.assertThat(savedEntry.getPaymentType().getId(), Matchers.equalTo(operationPaymentType.getId()));
     }
 
     @Test
@@ -59,17 +56,17 @@ public class EntryServiceTests extends AbstractEntryServiceTests {
         Date issuedDate = entryList.get(0).getIssuedAt();
         entryList.forEach((entry) -> normalizeCommonValues(entry, mainAccount, issuedDate));
 
-        JsonPagedResponse<EntryJson> result = this.entryService.findByAccount(mainAccount.getId(), new PageRequest(1, 10));
-        Assert.assertThat(result, Matchers.notNullValue());
-        Assert.assertThat(result.getMeta(), Matchers.notNullValue());
-        Assert.assertThat(result.getMeta().getCurrentPage(), Matchers.equalTo(1));
-        Assert.assertThat(result.getMeta().getPageSize(), Matchers.equalTo(10));
-        Assert.assertThat(result.getMeta().getTotalPages(), Matchers.equalTo(2));
-        Assert.assertThat(result.getMeta().getTotalItems(), Matchers.equalTo(12L));
-        Assert.assertThat(result.getResult(), Matchers.notNullValue());
-        Assert.assertThat(result.getResult().size(), Matchers.equalTo(2));
-        Assert.assertThat(result.getResult().get(0), Matchers.equalTo(entryList.get(10).toJson()));
-        Assert.assertThat(result.getResult().get(1), Matchers.equalTo(entryList.get(11).toJson()));
+        JsonPagedResponse<EntryJson> result = this.entryService.findByAccount(mainAccount.getId(), PageRequest.of(1, 10));
+        MatcherAssert.assertThat(result, Matchers.notNullValue());
+        MatcherAssert.assertThat(result.getMeta(), Matchers.notNullValue());
+        MatcherAssert.assertThat(result.getMeta().getCurrentPage(), Matchers.equalTo(1));
+        MatcherAssert.assertThat(result.getMeta().getPageSize(), Matchers.equalTo(10));
+        MatcherAssert.assertThat(result.getMeta().getTotalPages(), Matchers.equalTo(2));
+        MatcherAssert.assertThat(result.getMeta().getTotalItems(), Matchers.equalTo(12L));
+        MatcherAssert.assertThat(result.getResult(), Matchers.notNullValue());
+        MatcherAssert.assertThat(result.getResult().size(), Matchers.equalTo(2));
+        MatcherAssert.assertThat(result.getResult().get(0), Matchers.equalTo(entryList.get(10).toJson()));
+        MatcherAssert.assertThat(result.getResult().get(1), Matchers.equalTo(entryList.get(11).toJson()));
     }
 
     @Test
@@ -80,14 +77,14 @@ public class EntryServiceTests extends AbstractEntryServiceTests {
         persist(entryList);
 
         List<EntryJson> result = this.entryService.findByCode(fixedCode);
-        Assert.assertThat(result, Matchers.notNullValue());
-        Assert.assertThat(result.size(), Matchers.equalTo(5));
-        result.forEach(r -> Assert.assertThat(r.getCode(), Matchers.equalTo(fixedCode)));
+        MatcherAssert.assertThat(result, Matchers.notNullValue());
+        MatcherAssert.assertThat(result.size(), Matchers.equalTo(5));
+        result.forEach(r -> MatcherAssert.assertThat(r.getCode(), Matchers.equalTo(fixedCode)));
     }
 
     private void normalizeCommonValues(Entry entry, Account account, Date issuedDate) {
         entry.setAccount(account);
-        entry.setIssuedAt(DateUtils.addDays(issuedDate, 1));
+        entry.setIssuedAt(Date.from(issuedDate.toInstant().plus(1, ChronoUnit.DAYS)));
         persist(entry);
     }
 

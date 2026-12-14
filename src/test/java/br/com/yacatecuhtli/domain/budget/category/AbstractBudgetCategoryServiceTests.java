@@ -1,17 +1,19 @@
 package br.com.yacatecuhtli.domain.budget.category;
 
+import org.springframework.context.annotation.Import;
 import br.com.yacatecuhtli.core.AbstractRepositorySpec;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
+@Import({BudgetCategoryValidator.class, BudgetCategoryConverter.class, BudgetCategoryService.class})
 public abstract class AbstractBudgetCategoryServiceTests extends AbstractRepositorySpec {
 
-    @SpyBean
+    @MockitoSpyBean
     protected BudgetCategoryValidator budgetCategoryValidator;
 
-    @SpyBean
+    @MockitoSpyBean
     protected BudgetCategoryConverter budgetCategoryConverter;
 
-    @SpyBean
+    @MockitoSpyBean
     protected BudgetCategoryService budgetCategoryService;
 
 }

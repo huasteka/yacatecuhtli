@@ -29,7 +29,7 @@ public class ScheduledEntryConverter extends JsonConverter<ScheduledEntryJson, S
     @Override
     public void update(ScheduledEntryJson source, ScheduledEntry target) {
         target.setEntry(entryConverter.convert(source.getEntry()));
-        target.setCategory(categoryRepository.getOne(source.getCategory().getId()));
+        target.setCategory(categoryRepository.getReferenceById(source.getCategory().getId()));
         target.setExecuteAt(source.getExecuteAt());
     }
 

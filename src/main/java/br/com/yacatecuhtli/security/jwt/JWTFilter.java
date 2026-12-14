@@ -8,12 +8,13 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.util.StringUtils;
 import org.springframework.web.filter.GenericFilterBean;
 
-import javax.servlet.FilterChain;
-import javax.servlet.ServletException;
-import javax.servlet.ServletRequest;
-import javax.servlet.ServletResponse;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
+import jakarta.servlet.DispatcherType;
+import jakarta.servlet.FilterChain;
+import jakarta.servlet.ServletException;
+import jakarta.servlet.ServletRequest;
+import jakarta.servlet.ServletResponse;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 
 /**
@@ -35,6 +36,11 @@ public class JWTFilter extends GenericFilterBean {
             throws IOException, ServletException {
         try {
             HttpServletRequest httpServletRequest = (HttpServletRequest) servletRequest;
+            if (httpServletRequest.getDispatcherType() == DispatcherType.ERROR) {
+                // parsing the offending token again would fail the error page itself
+                filterChain.doFilter(servletRequest, servletResponse);
+                return;
+            }
             String jwt = resolveToken(httpServletRequest);
             if (StringUtils.hasText(jwt) && this.tokenProvider.validateToken(jwt)) {
                 Authentication authentication = this.tokenProvider.getAuthentication(jwt);

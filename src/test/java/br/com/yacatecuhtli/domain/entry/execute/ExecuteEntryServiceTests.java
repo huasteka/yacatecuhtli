@@ -1,5 +1,7 @@
 package br.com.yacatecuhtli.domain.entry.execute;
 
+import org.springframework.context.annotation.Import;
+import org.hamcrest.MatcherAssert;
 import br.com.yacatecuhtli.domain.account.balance.AbstractAccountBalanceServiceTests;
 import br.com.yacatecuhtli.domain.budget.category.BudgetCategory;
 import br.com.yacatecuhtli.domain.entry.Entry;
@@ -7,23 +9,20 @@ import br.com.yacatecuhtli.template.BudgetCategoryTemplateLoader;
 import br.com.yacatecuhtli.template.EntryTemplateLoader;
 import br.com.yacatecuhtli.template.ExecuteEntryTemplateLoader;
 import org.hamcrest.Matchers;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
 import java.math.BigDecimal;
 
-@RunWith(SpringRunner.class)
 @DataJpaTest
+@Import({ExecuteEntryValidator.class, ExecuteEntryService.class})
 public class ExecuteEntryServiceTests extends AbstractAccountBalanceServiceTests {
 
-    @SpyBean
+    @MockitoSpyBean
     protected ExecuteEntryValidator executeEntryValidator;
 
-    @SpyBean
+    @MockitoSpyBean
     protected ExecuteEntryService executeEntryService;
 
     @Test
@@ -39,11 +38,11 @@ public class ExecuteEntryServiceTests extends AbstractAccountBalanceServiceTests
         executeEntryService.executeEntry(json);
 
         Entry executed = getObject(Entry.class, entryId);
-        Assert.assertThat(executed.getExecutedAt(), Matchers.notNullValue());
-        Assert.assertThat(executed.getCategory().getId(), Matchers.equalTo(json.getBudgetCategoryId()));
-        Assert.assertThat(executed.getAddition(), Matchers.equalTo(json.getAddition()));
-        Assert.assertThat(executed.getDiscount(), Matchers.equalTo(json.getDiscount()));
-        Assert.assertThat(executed.getNetValue(), Matchers.greaterThan(BigDecimal.ZERO));
+        MatcherAssert.assertThat(executed.getExecutedAt(), Matchers.notNullValue());
+        MatcherAssert.assertThat(executed.getCategory().getId(), Matchers.equalTo(json.getBudgetCategoryId()));
+        MatcherAssert.assertThat(executed.getAddition(), Matchers.equalTo(json.getAddition()));
+        MatcherAssert.assertThat(executed.getDiscount(), Matchers.equalTo(json.getDiscount()));
+        MatcherAssert.assertThat(executed.getNetValue(), Matchers.greaterThan(BigDecimal.ZERO));
     }
 
 }

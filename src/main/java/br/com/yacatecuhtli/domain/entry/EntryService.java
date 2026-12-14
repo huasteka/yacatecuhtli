@@ -61,7 +61,7 @@ public class EntryService extends AbstractService {
         List<Entry> result = entries.stream()
                 .map(entryConverter::convert)
                 .collect(Collectors.toList());
-        entryRepository.save(result).forEach(accountBalanceService::performOperation);
+        entryRepository.saveAll(result).forEach(accountBalanceService::performOperation);
     }
 
     private void validate(EntryJson entryJson, EntryType type) {
@@ -84,7 +84,7 @@ public class EntryService extends AbstractService {
 
     public EntryJson findById(Integer entryId) {
         entryValidator.exists(entryId);
-        return entryRepository.findOne(entryId).toJson();
+        return entryRepository.findById(entryId).orElse(null).toJson();
     }
 
 }

@@ -2,7 +2,7 @@ package br.com.yacatecuhtli.core.service;
 
 import java.util.Optional;
 
-import javax.transaction.Transactional;
+import jakarta.transaction.Transactional;
 
 import org.springframework.data.domain.Pageable;
 
@@ -41,7 +41,7 @@ public abstract class ServiceAdapter<J extends JsonRepresentation, E extends Per
 	public void update(Integer entityId, J jsonRepresentation) {
 		validator.exists(entityId);
 		validator.validate(jsonRepresentation);
-		E entity = repository.findOne(entityId);
+		E entity = repository.findById(entityId).orElse(null);
 		converter.update(jsonRepresentation, entity);
 		repository.save(entity);
 	}
@@ -50,12 +50,12 @@ public abstract class ServiceAdapter<J extends JsonRepresentation, E extends Per
 	@Override
 	public void destroy(Integer entityId) {
 		validator.exists(entityId);
-		repository.delete(entityId);
+		repository.deleteById(entityId);
 	}
 
 	@Override
 	public J findOne(Integer entityId) {
-		E entity = repository.findOne(entityId);
+		E entity = repository.findById(entityId).orElse(null);
 		return cast(Optional.ofNullable(entity).map(E::toJson).orElse(null));
 	}
 

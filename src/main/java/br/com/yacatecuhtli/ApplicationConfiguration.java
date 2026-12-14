@@ -14,7 +14,7 @@ import org.springframework.web.filter.CorsFilter;
 public class ApplicationConfiguration {
 
     @Bean
-    public FilterRegistrationBean corsFilter() {
+    public FilterRegistrationBean<CorsFilter> corsFilter() {
         CorsConfiguration corsConfiguration = new CorsConfiguration();
         corsConfiguration.addAllowedOrigin("*");
         corsConfiguration.addAllowedMethod(HttpMethod.GET);
@@ -26,7 +26,7 @@ public class ApplicationConfiguration {
 
         UrlBasedCorsConfigurationSource corsConfigurationSource = new UrlBasedCorsConfigurationSource();
         corsConfigurationSource.registerCorsConfiguration("/api/**", corsConfiguration);
-        return new FilterRegistrationBean(new CorsFilter(corsConfigurationSource));
+        return new FilterRegistrationBean<>(new CorsFilter(corsConfigurationSource));
     }
 
 }

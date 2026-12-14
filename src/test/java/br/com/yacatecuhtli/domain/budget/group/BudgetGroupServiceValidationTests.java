@@ -1,42 +1,48 @@
 package br.com.yacatecuhtli.domain.budget.group;
 
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import br.com.yacatecuhtli.core.exception.BusinessRuleException;
 import br.com.yacatecuhtli.template.BudgetGroupTemplateLoader;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
-@RunWith(SpringRunner.class)
 @DataJpaTest
 public class BudgetGroupServiceValidationTests extends AbstractBudgetGroupServiceTests {
 
-    @Test(expected = BusinessRuleException.class)
+    @Test
     public void shouldNotSaveBlankName() {
-        BudgetGroupJson invalid = createObject(BudgetGroupJson.class, BudgetGroupTemplateLoader.VALID_BUDGET_GROUP_TEMPLATE);
-        invalid.setName(null);
-        budgetGroupService.save(invalid);
+        assertThrows(BusinessRuleException.class, () -> {
+            BudgetGroupJson invalid = createObject(BudgetGroupJson.class, BudgetGroupTemplateLoader.VALID_BUDGET_GROUP_TEMPLATE);
+            invalid.setName(null);
+            budgetGroupService.save(invalid);
+        });
     }
 
-    @Test(expected = BusinessRuleException.class)
+    @Test
     public void shouldNotSaveDuplicatedName() {
-        BudgetGroup original = createPersistedObject(BudgetGroup.class, BudgetGroupTemplateLoader.VALID_BUDGET_GROUP_TEMPLATE);
-        BudgetGroupJson payload = BudgetGroupJson.builder().name(original.getName()).build();
-        budgetGroupService.save(payload);
+        assertThrows(BusinessRuleException.class, () -> {
+            BudgetGroup original = createPersistedObject(BudgetGroup.class, BudgetGroupTemplateLoader.VALID_BUDGET_GROUP_TEMPLATE);
+            BudgetGroupJson payload = BudgetGroupJson.builder().name(original.getName()).build();
+            budgetGroupService.save(payload);
+        });
     }
 
-    @Test(expected = BusinessRuleException.class)
+    @Test
     public void shouldNotUpdateDuplicatedBudgetGroup() {
-        BudgetGroup original = createPersistedObject(BudgetGroup.class, BudgetGroupTemplateLoader.VALID_BUDGET_GROUP_TEMPLATE);
-        BudgetGroup duplicated = createPersistedObject(BudgetGroup.class, BudgetGroupTemplateLoader.VALID_BUDGET_GROUP_TEMPLATE);
-        BudgetGroupJson payload = duplicated.toJson();
-        payload.setName(original.getName());
-        budgetGroupService.update(duplicated.getId(), payload);
+        assertThrows(BusinessRuleException.class, () -> {
+            BudgetGroup original = createPersistedObject(BudgetGroup.class, BudgetGroupTemplateLoader.VALID_BUDGET_GROUP_TEMPLATE);
+            BudgetGroup duplicated = createPersistedObject(BudgetGroup.class, BudgetGroupTemplateLoader.VALID_BUDGET_GROUP_TEMPLATE);
+            BudgetGroupJson payload = duplicated.toJson();
+            payload.setName(original.getName());
+            budgetGroupService.update(duplicated.getId(), payload);
+        });
     }
 
-    @Test(expected = BusinessRuleException.class)
+    @Test
     public void shouldNotDeleteIfBudgetGroupNosExists() {
-        budgetGroupService.destroy(999);
+        assertThrows(BusinessRuleException.class, () -> {
+            budgetGroupService.destroy(999);
+        });
     }
 
 }

@@ -61,7 +61,7 @@ public class EntryValidator extends VoidValidator<EntryJson> {
     private void ensureThatPaymentTypeIsAvailable(BusinessRuleException exception, EntryJson entry) {
         if (entry.getPaymentType() == null || entry.getPaymentType().getId() == null) {
             exception.addMessage(EntryMessageCode.ENTRY_PAYMENT_TYPE_IS_BLANK);
-        } else if (!paymentTypeRepository.exists(entry.getPaymentType().getId())) {
+        } else if (!paymentTypeRepository.existsById(entry.getPaymentType().getId())) {
             exception.addMessage(EntryMessageCode.ENTRY_PAYMENT_TYPE_NOT_AVAILABLE);
         }
     }
@@ -69,14 +69,14 @@ public class EntryValidator extends VoidValidator<EntryJson> {
     private void ensureThatAccountIsAvailable(BusinessRuleException exception, EntryJson entry) {
         if (entry.getAccount() == null || entry.getAccount().getId() == null) {
             exception.addMessage(EntryMessageCode.ENTRY_ACCOUNT_IS_BLANK);
-        } else if (!accountRepository.exists(entry.getAccount().getId())) {
+        } else if (!accountRepository.existsById(entry.getAccount().getId())) {
             exception.addMessage(EntryMessageCode.ENTRY_ACCOUNT_NOT_AVAILABLE);
         }
     }
 
     private void ensureThatExists(Integer entityId) {
         new BusinessRuleException()
-                .addMessage(() -> entryRepository.findOne(entityId) == null, EntryMessageCode.ENTRY_NOT_EXISTS)
+                .addMessage(() -> entryRepository.findById(entityId).orElse(null) == null, EntryMessageCode.ENTRY_NOT_EXISTS)
                 .throwException();
     }
 

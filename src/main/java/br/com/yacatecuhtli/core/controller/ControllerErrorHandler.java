@@ -6,7 +6,8 @@ import br.com.yacatecuhtli.core.json.JsonResponseFactory;
 import br.com.yacatecuhtli.core.message.JsonErrorMessage;
 import br.com.yacatecuhtli.core.message.MessageService;
 import br.com.yacatecuhtli.domain.SystemMessageCode;
-import org.apache.log4j.Logger;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -24,7 +25,7 @@ import java.util.Optional;
 @RestControllerAdvice
 public class ControllerErrorHandler {
 
-    private static final Logger LOGGER = Logger.getLogger(ControllerErrorHandler.class);
+    private static final Logger LOGGER = LoggerFactory.getLogger(ControllerErrorHandler.class);
 
     @Autowired
     private MessageService messageService;

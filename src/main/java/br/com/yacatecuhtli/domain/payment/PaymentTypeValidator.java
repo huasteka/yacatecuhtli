@@ -62,7 +62,7 @@ public class PaymentTypeValidator extends CrudValidator<PaymentTypeJson> {
         if (!paymentTypeJson.hasPaymentAccount()) {
             exception.addMessage(PaymentTypeMessageCode.PAYMENT_TYPE_ACCOUNT_IS_BLANK);
         } else {
-            Account paymentAccount = accountRepository.findOne(paymentTypeJson.getPaymentAccount().getId());
+            Account paymentAccount = accountRepository.findById(paymentTypeJson.getPaymentAccount().getId()).orElse(null);
             if (paymentAccount == null) {
                 exception.addMessage(PaymentTypeMessageCode.PAYMENT_TYPE_ACCOUNT_NOT_EXISTS);
             }
@@ -72,7 +72,7 @@ public class PaymentTypeValidator extends CrudValidator<PaymentTypeJson> {
 
     private void ensureThatExists(Integer paymentTypeId) {
         new BusinessRuleException()
-                .addMessage(() -> paymentTypeRepository.findOne(paymentTypeId) == null, PaymentTypeMessageCode.PAYMENT_TYPE_DOES_NOT_EXISTS)
+                .addMessage(() -> paymentTypeRepository.findById(paymentTypeId).orElse(null) == null, PaymentTypeMessageCode.PAYMENT_TYPE_DOES_NOT_EXISTS)
                 .throwException();
     }
 

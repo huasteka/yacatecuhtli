@@ -1,21 +1,25 @@
 # syntax=docker/dockerfile:1
 
-FROM amazoncorretto:8-alpine3.20-jdk
+FROM maven:3.9-eclipse-temurin-25 AS build
 
-ENV APP_HOME=/home/yacatecuhtli/app
-
-RUN apk add --update nodejs npm
-
-RUN mkdir -p ${APP_HOME}
-
-WORKDIR ${APP_HOME}
+WORKDIR /build
 
 COPY . .
 
-RUN ./mvnw clean install -DskipTests=true -Dskip.npm
+# frontend-maven-plugin installs Node and runs apiDoc, so the API docs end up inside the jar
+RUN mvn -B clean package -DskipTests
 
-RUN npm install && npm cache clean --force
+
+FROM eclipse-temurin:25-jre-alpine
+
+ENV APP_HOME=/home/yacatecuhtli/app
+# Default only: override with -e SPRING_PROFILES_ACTIVE=prod. The dev profile drops and recreates all tables.
+ENV SPRING_PROFILES_ACTIVE=dev
+
+WORKDIR ${APP_HOME}
+
+COPY --from=build /build/target/yacatecuhtli-*.jar app.jar
 
 EXPOSE 9703
 
-CMD ["./mvnw", "spring-boot:run", "-Dskip.npm", "-Dspring.profiles.active=dev"]
+CMD ["java", "-jar", "app.jar"]

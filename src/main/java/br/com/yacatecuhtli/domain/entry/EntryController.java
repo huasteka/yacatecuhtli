@@ -37,7 +37,7 @@ public class EntryController extends AbstractRestController {
 
     @GetMapping("/accounts/{accountId}")
     public ResponseEntity<JsonResponse> findByAccount(@PathVariable Integer accountId, RequestPagination pagination) {
-        return withJson(entryService.findByAccount(accountId, new PageRequest(pagination.getCurrentPage(), pagination.getPageSize())));
+        return withJson(entryService.findByAccount(accountId, PageRequest.of(pagination.getCurrentPage(), pagination.getPageSize())));
     }
 
     @GetMapping("/search-code/{entryCode}")

@@ -17,7 +17,7 @@ public class IndexController {
         return "index.html";
     }
 
-    @GetMapping(value = "/error", produces = MediaType.APPLICATION_JSON_UTF8_VALUE)
+    @GetMapping(value = "/error", produces = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public JsonResponse error() {
         JsonErrorMessage errorMessage = new JsonErrorMessage(SystemMessageCode.SYSTEM_NOT_FOUND_ERROR.getMessageKey());

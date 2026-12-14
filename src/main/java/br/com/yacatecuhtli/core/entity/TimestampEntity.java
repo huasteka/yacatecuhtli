@@ -2,11 +2,11 @@ package br.com.yacatecuhtli.core.entity;
 
 import java.util.Date;
 
-import javax.persistence.Column;
-import javax.persistence.MappedSuperclass;
-import javax.persistence.PrePersist;
-import javax.persistence.Temporal;
-import javax.persistence.TemporalType;
+import jakarta.persistence.Column;
+import jakarta.persistence.MappedSuperclass;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Temporal;
+import jakarta.persistence.TemporalType;
 
 import br.com.yacatecuhtli.core.SystemTime;
 import br.com.yacatecuhtli.core.json.JsonRepresentation;

@@ -36,7 +36,7 @@ public class EntryReversalConverter implements ConverterPort<EntryReversalJson, 
 
     @Override
     public void update(EntryReversalJson source, ReversedEntry target) {
-        Entry entry = entryRepository.findOne(source.getEntryId());
+        Entry entry = entryRepository.findById(source.getEntryId()).orElse(null);
         entry.setReversedAt(dateService.getNow());
 
         EntryJson reversedEntry = entry.toJson();

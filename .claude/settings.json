@@ -1,0 +1,51 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(./mvnw test*)",
+      "Bash(./mvnw -q test*)",
+      "Bash(./mvnw compile*)",
+      "Bash(./mvnw clean install*)",
+      "Bash(./mvnw spring-boot:run*)",
+      "Bash(mvnw test*)",
+      "Bash(mvnw compile*)",
+      "Bash(mvnw clean install*)",
+      "PowerShell(.\\mvnw test*)",
+      "PowerShell(.\\mvnw compile*)",
+      "PowerShell(.\\mvnw clean install*)",
+      "PowerShell(.\\mvnw spring-boot:run*)",
+      "Bash(npm run apidoc)",
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)"
+    ],
+    "deny": [
+      "Read(./.env)",
+      "Read(./.env.*)"
+    ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write|MultiEdit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/protect-migrations.sh\""
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/run-tests.sh\"",
+            "timeout": 600
+          }
+        ]
+      }
+    ]
+  }
+}

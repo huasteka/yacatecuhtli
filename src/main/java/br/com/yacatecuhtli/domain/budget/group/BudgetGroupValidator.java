@@ -46,7 +46,7 @@ public class BudgetGroupValidator extends CrudValidator<BudgetGroupJson> {
 
     private void ensureThatExists(Integer budgetGroupId) {
         new BusinessRuleException()
-                .addMessage(() -> budgetGroupRepository.findOne(budgetGroupId) == null, BudgetGroupMessageCode.BUDGET_GROUP_DOES_NOT_EXISTS)
+                .addMessage(() -> budgetGroupRepository.findById(budgetGroupId).orElse(null) == null, BudgetGroupMessageCode.BUDGET_GROUP_DOES_NOT_EXISTS)
                 .throwException();
     }
 

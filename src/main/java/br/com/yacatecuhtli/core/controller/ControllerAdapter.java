@@ -52,7 +52,7 @@ public abstract class ControllerAdapter<T extends JsonRepresentation> extends Ab
 	@GetMapping
 	@Override
 	public ResponseEntity<JsonResponse> findAll(RequestPagination pagination) {
-		return withJson(service.findAll(new PageRequest(pagination.getCurrentPage(), pagination.getPageSize())));
+		return withJson(service.findAll(PageRequest.of(pagination.getCurrentPage(), pagination.getPageSize())));
 	}
 
 }

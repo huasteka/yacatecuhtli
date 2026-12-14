@@ -1,7 +1,7 @@
 package br.com.yacatecuhtli.core;
 
 import br.com.six2six.fixturefactory.loader.TemplateLoader;
-import com.github.javafaker.Faker;
+import net.datafaker.Faker;
 
 public abstract class AbstractTemplateLoader implements TemplateLoader {
 
