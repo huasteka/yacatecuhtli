@@ -1,6 +1,7 @@
 # Yacatecuhtli
 
-[![CircleCI](https://dl.circleci.com/status-badge/img/gh/huasteka/yacatecuhtli/tree/master.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/gh/huasteka/yacatecuhtli/tree/master)
+[![CircleCI](https://dl.circleci.com/status-badge/img/gh/huasteka/yacatecuhtli/tree/main.svg?style=svg)](https://dl.circleci.com/status-badge/redirect/gh/huasteka/yacatecuhtli/tree/main)
+[![codecov](https://codecov.io/gh/huasteka/yacatecuhtli/branch/main/graph/badge.svg)](https://codecov.io/gh/huasteka/yacatecuhtli)
 
 Yacatecuhtli is an open source lightweight financial management API developed with [Spring Boot](https://spring.io/projects/spring-boot).
 
@@ -8,7 +9,7 @@ Yacatecuhtli is an open source lightweight financial management API developed wi
 
 The minimum requirements are:
 
-- [PostgreSQL](https://www.postgresql.org) (tested with 18)
+- [PostgreSQL](https://www.postgresql.org) (Docker Compose runs 19)
 - [Java JDK 25](https://adoptium.net)
 
 ## Installation
