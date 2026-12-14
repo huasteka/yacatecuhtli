@@ -48,8 +48,8 @@ public class AccountTransferConverter implements ConverterPort<AccountTransferJs
 
     private Entry createEntry(Integer accountId, Integer paymentTypeId, BigDecimal amount, EntryType type) {
         Entry source = new Entry();
-        source.setAccount(accountRepository.findOne(accountId));
-        source.setPaymentType(paymentTypeRepository.findOne(paymentTypeId));
+        source.setAccount(accountRepository.findById(accountId).orElse(null));
+        source.setPaymentType(paymentTypeRepository.findById(paymentTypeId).orElse(null));
         source.setGrossValue(amount);
         source.setNetValue(amount);
         source.setExecutedAt(dateService.getNow());

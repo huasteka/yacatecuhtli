@@ -58,7 +58,7 @@ public class BudgetCategoryValidator extends CrudValidator<BudgetCategoryJson> {
     }
 
     private void ensureGroupExists(BusinessRuleException exception, BudgetCategoryJson budgetCategoryJson) {
-        BudgetGroup exists = budgetGroupRepository.findOne(budgetCategoryJson.getGroup().getId());
+        BudgetGroup exists = budgetGroupRepository.findById(budgetCategoryJson.getGroup().getId()).orElse(null);
         if (exists == null) {
             exception.addMessage(BudgetCategoryMessageCode.BUDGET_CATEGORY_GROUP_NOT_AVAILABLE);
         }
@@ -66,7 +66,7 @@ public class BudgetCategoryValidator extends CrudValidator<BudgetCategoryJson> {
 
     private void ensureThatExists(Integer budgetCategoryId) {
         new BusinessRuleException()
-                .addMessage(() -> budgetCategoryRepository.findOne(budgetCategoryId) == null, BudgetCategoryMessageCode.BUDGET_CATEGORY_DOES_NOT_EXISTS)
+                .addMessage(() -> budgetCategoryRepository.findById(budgetCategoryId).orElse(null) == null, BudgetCategoryMessageCode.BUDGET_CATEGORY_DOES_NOT_EXISTS)
                 .throwException();
     }
 }

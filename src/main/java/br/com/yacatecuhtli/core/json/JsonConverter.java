@@ -12,7 +12,7 @@ public abstract class JsonConverter<S extends JsonRepresentation, T extends Pers
     protected <J extends JsonRepresentation, E extends PersistentEntity<J>> void updateRelationship(EntityRepository<E> repository, J json, Consumer<E> callback) {
         Optional.ofNullable(json)
 	        .filter(j -> j.getId() != null)
-	        .ifPresent((j) -> callback.accept(repository.findOne(j.getId())));
+	        .ifPresent((j) -> callback.accept(repository.findById(j.getId()).orElse(null)));
     }
 
 }

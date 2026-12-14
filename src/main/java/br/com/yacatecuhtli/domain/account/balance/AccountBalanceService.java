@@ -3,7 +3,8 @@ package br.com.yacatecuhtli.domain.account.balance;
 import java.math.BigDecimal;
 import java.util.Optional;
 
-import org.joda.time.DateTime;
+import java.time.LocalDate;
+import java.time.ZoneId;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -42,13 +43,13 @@ public class AccountBalanceService extends AbstractService {
     }
 
     private AccountBalance createAccountBalanceIfNotExists(Entry entry) {
-        DateTime now = new DateTime(dateService.getNow());
-        AccountBalance accountBalance = accountBalanceRepository.findByAccountAndYearAndMonth(entry.getAccount(), now.getYear(), now.getMonthOfYear());
+        LocalDate now = LocalDate.ofInstant(dateService.getNow().toInstant(), ZoneId.systemDefault());
+        AccountBalance accountBalance = accountBalanceRepository.findByAccountAndYearAndMonth(entry.getAccount(), now.getYear(), now.getMonthValue());
         if (accountBalance == null) {
             accountBalance = new AccountBalance();
             accountBalance.setAccount(entry.getAccount());
             accountBalance.setYear(now.getYear());
-            accountBalance.setMonth(now.getMonthOfYear());
+            accountBalance.setMonth(now.getMonthValue());
         }
         return accountBalance;
     }

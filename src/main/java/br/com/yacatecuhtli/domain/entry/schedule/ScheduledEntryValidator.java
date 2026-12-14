@@ -44,7 +44,7 @@ public class ScheduledEntryValidator extends VoidValidator<ScheduledEntryJson> {
         if (scheduledEntry.getCategory() == null || scheduledEntry.getCategory().getId() == null) {
             exception.addMessage(ScheduledEntryMessageCode.SCHEDULED_ENTRY_CATEGORY_IS_BLANK);
         } else {
-            BudgetCategory budgetCategory = budgetCategoryRepository.findOne(scheduledEntry.getCategory().getId());
+            BudgetCategory budgetCategory = budgetCategoryRepository.findById(scheduledEntry.getCategory().getId()).orElse(null);
             if (budgetCategory == null) {
                 exception.addMessage(ScheduledEntryMessageCode.SCHEDULED_ENTRY_CATEGORY_UNAVAILABLE);
             }
@@ -62,7 +62,7 @@ public class ScheduledEntryValidator extends VoidValidator<ScheduledEntryJson> {
     }
 
     private void ensureThatEntryWasNotExecutedOrReversed(BusinessRuleException exception, ScheduledEntryJson scheduledEntry) {
-        Entry entry = entryRepository.getOne(scheduledEntry.getEntry().getId());
+        Entry entry = entryRepository.getReferenceById(scheduledEntry.getEntry().getId());
         if (entry.getExecutedAt() != null) {
             exception.addMessage(ScheduledEntryMessageCode.SCHEDULED_ENTRY_ENTRY_HAS_BEEN_EXECUTED);
         } else if (entry.getReversedAt() != null) {

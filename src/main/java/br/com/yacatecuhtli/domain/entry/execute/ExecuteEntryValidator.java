@@ -40,7 +40,7 @@ public class ExecuteEntryValidator implements Validator<EntryExecutionJson, Calc
         if (entryExecution.getEntryId() == null) {
             throw new BusinessRuleException(ExecuteEntryMessageCode.EXECUTE_ENTRY_ENTRY_IS_BLANK);
         } else {
-            entry = entryRepository.findOne(entryExecution.getEntryId());
+            entry = entryRepository.findById(entryExecution.getEntryId()).orElse(null);
             if (entry == null) {
                 throw new BusinessRuleException(ExecuteEntryMessageCode.EXECUTE_ENTRY_ENTRY_DOES_NOT_EXISTS);
             } else if (entry.getExecutedAt() != null) {
@@ -53,7 +53,7 @@ public class ExecuteEntryValidator implements Validator<EntryExecutionJson, Calc
     private void ensureBudgetCategoryIsValid(EntryExecutionJson entryExecution) {
         if (entryExecution.getBudgetCategoryId() == null) {
             throw new BusinessRuleException(ExecuteEntryMessageCode.EXECUTE_ENTRY_BUDGET_CATEGORY_IS_BLANK);
-        } else if (!budgetCategoryRepository.exists(entryExecution.getBudgetCategoryId())) {
+        } else if (!budgetCategoryRepository.existsById(entryExecution.getBudgetCategoryId())) {
             throw new BusinessRuleException(ExecuteEntryMessageCode.EXECUTE_ENTRY_BUDGET_CATEGORY_DOES_NOT_EXISTS);
         }
     }

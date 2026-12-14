@@ -4,9 +4,9 @@ import br.com.yacatecuhtli.core.json.JsonRepresentation;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
 
-import javax.persistence.Access;
-import javax.persistence.AccessType;
-import javax.persistence.MappedSuperclass;
+import jakarta.persistence.Access;
+import jakarta.persistence.AccessType;
+import jakarta.persistence.MappedSuperclass;
 
 @MappedSuperclass
 @Access(AccessType.FIELD)

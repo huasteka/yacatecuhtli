@@ -39,10 +39,10 @@ public class ExecuteEntryService extends AbstractService {
 
 	public EntryJson executeEntry(EntryExecutionJson entryExecution) {
         CalculatedEntry calculatedEntry = executeEntryValidator.validate(entryExecution);
-        Entry entry = entryRepository.findOne(calculatedEntry.getEntryId());
+        Entry entry = entryRepository.findById(calculatedEntry.getEntryId()).orElse(null);
         calculatedEntry.updateEntry(entry);
         if (entryExecution.getBudgetCategoryId() != null) {
-            entry.setCategory(budgetCategoryRepository.findOne(entryExecution.getBudgetCategoryId()));
+            entry.setCategory(budgetCategoryRepository.findById(entryExecution.getBudgetCategoryId()).orElse(null));
         }
         entry.setExecutedAt(Optional.ofNullable(entryExecution.getExecuteAt()).orElse(dateService.getNow()));
         return entryRepository.save(entry).toJson();

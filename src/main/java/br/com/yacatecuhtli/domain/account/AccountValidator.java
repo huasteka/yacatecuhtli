@@ -65,7 +65,7 @@ public class AccountValidator extends CrudValidator<AccountJson> {
 	}
 
 	private void ensureThatExists(Integer accountId) {
-		new BusinessRuleException().addMessage(() -> accountRepository.findOne(accountId) == null,
+		new BusinessRuleException().addMessage(() -> accountRepository.findById(accountId).orElse(null) == null,
 				AccountMessageCode.ACCOUNT_DOES_NOT_EXISTS).throwException();
 	}
 

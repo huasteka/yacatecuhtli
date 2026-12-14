@@ -28,7 +28,7 @@ public class ReversedEntryValidator extends VoidValidator<EntryReversalJson> {
     }
 
     private void ensureThatEntryExists(BusinessRuleException exception, Integer reverseEntryId) {
-        Entry toReverse = entryRepository.findOne(reverseEntryId);
+        Entry toReverse = entryRepository.findById(reverseEntryId).orElse(null);
         if (toReverse == null) {
             exception.addMessage(ReversedEntryMessageCode.REVERSED_ENTRY_ENTRY_DOES_NOT_EXISTS);
         } else {
