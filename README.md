@@ -9,7 +9,7 @@ Yacatecuhtli is an open source lightweight financial management API developed wi
 
 The minimum requirements are:
 
-- [PostgreSQL](https://www.postgresql.org) (tested with 18)
+- [PostgreSQL](https://www.postgresql.org) (Docker Compose runs 19)
 - [Java JDK 25](https://adoptium.net)
 
 ## Installation
