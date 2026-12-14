@@ -1,15 +1,17 @@
 package br.com.yacatecuhtli.domain.account.balance;
 
+import org.springframework.context.annotation.Import;
 import br.com.yacatecuhtli.core.AbstractRepositorySpec;
 import br.com.yacatecuhtli.core.service.DateService;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
+@Import({AccountBalanceService.class, DateService.class})
 public abstract class AbstractAccountBalanceServiceTests extends AbstractRepositorySpec {
 
-    @SpyBean
+    @MockitoSpyBean
     protected AccountBalanceService accountBalanceService;
 
-    @SpyBean
+    @MockitoSpyBean
     protected DateService dateService;
 
 }

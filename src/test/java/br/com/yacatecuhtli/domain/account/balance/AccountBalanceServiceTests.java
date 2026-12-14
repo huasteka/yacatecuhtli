@@ -1,15 +1,14 @@
 package br.com.yacatecuhtli.domain.account.balance;
 
+import org.hamcrest.MatcherAssert;
 import java.math.BigDecimal;
 import java.util.List;
 
 import org.hamcrest.Matchers;
-import org.joda.time.DateTime;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.test.context.junit4.SpringRunner;
+import java.time.LocalDate;
+import java.time.ZoneId;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 import br.com.yacatecuhtli.core.SystemTime;
 import br.com.yacatecuhtli.domain.account.Account;
@@ -20,7 +19,6 @@ import br.com.yacatecuhtli.template.AccountTemplateLoader;
 import br.com.yacatecuhtli.template.EntryTemplateLoader;
 import br.com.yacatecuhtli.template.PaymentTypeTemplateLoader;
 
-@RunWith(SpringRunner.class)
 @DataJpaTest
 public class AccountBalanceServiceTests extends AbstractAccountBalanceServiceTests {
 
@@ -38,9 +36,9 @@ public class AccountBalanceServiceTests extends AbstractAccountBalanceServiceTes
         this.persist(entries);
         entries.forEach(accountBalanceService::performOperation);
 
-        DateTime dateTime = new DateTime(SystemTime.INSTANCE.getNow());
-        AccountBalance accountBalance = accountBalanceService.findByAccount(account, dateTime.getYear(), dateTime.getMonthOfYear());
-        Assert.assertThat(accountBalance.getBalance(), Matchers.equalTo(balance));
+        LocalDate date = LocalDate.ofInstant(SystemTime.INSTANCE.getNow().toInstant(), ZoneId.systemDefault());
+        AccountBalance accountBalance = accountBalanceService.findByAccount(account, date.getYear(), date.getMonthValue());
+        MatcherAssert.assertThat(accountBalance.getBalance(), Matchers.equalTo(balance));
     }
 
 }

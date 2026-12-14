@@ -1,21 +1,24 @@
 package br.com.yacatecuhtli.domain.entry.revert;
 
+import br.com.yacatecuhtli.core.port.ConverterPort;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.FilterType;
 import br.com.yacatecuhtli.core.AbstractControllerSpec;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
-import org.springframework.boot.test.mock.mockito.MockBean;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
 
-@RunWith(SpringRunner.class)
-@WebMvcTest(value = {ReversedEntryController.class}, secure = false)
+@WebMvcTest(value = ReversedEntryController.class,
+        excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = ConverterPort.class))
+@AutoConfigureMockMvc(addFilters = false)
 public class RevertedEntryControllerTests extends AbstractControllerSpec {
 
     private static final Integer MOCK_ENTRY_ID = 1;
 
-    @MockBean
+    @MockitoBean
     private ReversedEntryService reversedEntryService;
 
     @Test

@@ -1,5 +1,7 @@
 package br.com.yacatecuhtli.domain.entry.schedule;
 
+import org.springframework.context.annotation.Import;
+import org.hamcrest.MatcherAssert;
 import br.com.yacatecuhtli.domain.account.Account;
 import br.com.yacatecuhtli.domain.account.balance.AbstractAccountBalanceServiceTests;
 import br.com.yacatecuhtli.domain.budget.category.BudgetCategory;
@@ -13,30 +15,27 @@ import br.com.yacatecuhtli.template.EntryTemplateLoader;
 import br.com.yacatecuhtli.template.PaymentTypeTemplateLoader;
 import br.com.yacatecuhtli.template.ScheduledEntryTemplateLoader;
 import org.hamcrest.Matchers;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
-@RunWith(SpringRunner.class)
 @DataJpaTest
+@Import({ScheduledEntryValidator.class, EntryConverter.class, EntryValidator.class, ScheduledEntryConverter.class, ScheduledEntryService.class})
 public class ScheduledEntryServiceTests extends AbstractAccountBalanceServiceTests {
 
-    @SpyBean
+    @MockitoSpyBean
     protected ScheduledEntryValidator scheduledEntryValidator;
 
-    @SpyBean
+    @MockitoSpyBean
     protected EntryConverter entryConverter;
 
-    @SpyBean
+    @MockitoSpyBean
     protected EntryValidator entryValidator;
 
-    @SpyBean
+    @MockitoSpyBean
     protected ScheduledEntryConverter scheduledEntryConverter;
 
-    @SpyBean
+    @MockitoSpyBean
     protected ScheduledEntryService scheduledEntryService;
 
     @Test
@@ -62,13 +61,13 @@ public class ScheduledEntryServiceTests extends AbstractAccountBalanceServiceTes
         scheduledEntryJson.setCategory(category.toJson());
 
         ScheduledEntryJson savedScheduledEntry = scheduledEntryService.scheduleEntry(scheduledEntryJson, entryType);
-        Assert.assertThat(savedScheduledEntry.getId(), Matchers.notNullValue());
-        Assert.assertThat(savedScheduledEntry.getCategory(), Matchers.equalTo(scheduledEntryJson.getCategory()));
-        Assert.assertThat(savedScheduledEntry.getEntry().getId(), Matchers.notNullValue());
-        Assert.assertThat(savedScheduledEntry.getEntry().getType(), Matchers.equalTo(entryType));
-        Assert.assertThat(savedScheduledEntry.getEntry().getAccount(), Matchers.equalTo(account.toJson()));
-        Assert.assertThat(savedScheduledEntry.getEntry().getPaymentType(), Matchers.equalTo(paymentType.toJson()));
-        Assert.assertThat(savedScheduledEntry.getExecuteAt(), Matchers.equalTo(scheduledEntryJson.getExecuteAt()));
+        MatcherAssert.assertThat(savedScheduledEntry.getId(), Matchers.notNullValue());
+        MatcherAssert.assertThat(savedScheduledEntry.getCategory(), Matchers.equalTo(scheduledEntryJson.getCategory()));
+        MatcherAssert.assertThat(savedScheduledEntry.getEntry().getId(), Matchers.notNullValue());
+        MatcherAssert.assertThat(savedScheduledEntry.getEntry().getType(), Matchers.equalTo(entryType));
+        MatcherAssert.assertThat(savedScheduledEntry.getEntry().getAccount(), Matchers.equalTo(account.toJson()));
+        MatcherAssert.assertThat(savedScheduledEntry.getEntry().getPaymentType(), Matchers.equalTo(paymentType.toJson()));
+        MatcherAssert.assertThat(savedScheduledEntry.getExecuteAt(), Matchers.equalTo(scheduledEntryJson.getExecuteAt()));
     }
 
 }

@@ -1,17 +1,19 @@
 package br.com.yacatecuhtli.domain.budget.group;
 
+import org.springframework.context.annotation.Import;
 import br.com.yacatecuhtli.core.AbstractRepositorySpec;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
+@Import({BudgetGroupValidator.class, BudgetGroupConverter.class, BudgetGroupService.class})
 public abstract class AbstractBudgetGroupServiceTests extends AbstractRepositorySpec {
 
-    @SpyBean
+    @MockitoSpyBean
     protected BudgetGroupValidator budgetGroupValidator;
 
-    @SpyBean
+    @MockitoSpyBean
     protected BudgetGroupConverter budgetGroupConverter;
 
-    @SpyBean
+    @MockitoSpyBean
     protected BudgetGroupService budgetGroupService;
 
 }

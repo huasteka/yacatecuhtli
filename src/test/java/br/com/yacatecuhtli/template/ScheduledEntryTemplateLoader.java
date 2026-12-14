@@ -10,6 +10,7 @@ import br.com.yacatecuhtli.domain.entry.EntryJson;
 import br.com.yacatecuhtli.domain.entry.schedule.ScheduledEntry;
 import br.com.yacatecuhtli.domain.entry.schedule.ScheduledEntryJson;
 
+import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 public class ScheduledEntryTemplateLoader extends AbstractTemplateLoader {
@@ -19,7 +20,7 @@ public class ScheduledEntryTemplateLoader extends AbstractTemplateLoader {
     @Override
     public void load() {
         Rule baseRule = new Rule();
-        baseRule.add("executeAt", baseRule.sequence(() -> FAKER.date().future(60, TimeUnit.DAYS)));
+        baseRule.add("executeAt", baseRule.sequence(() -> Date.from(FAKER.timeAndDate().future(60, TimeUnit.DAYS))));
 
         Rule jsonRule = new Rule();
         jsonRule.add("entry", jsonRule.one(EntryJson.class, EntryTemplateLoader.VALID_ENTRY_TEMPLATE));

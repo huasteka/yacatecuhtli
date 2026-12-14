@@ -1,11 +1,11 @@
 package br.com.yacatecuhtli.core;
 
 import br.com.six2six.fixturefactory.Fixture;
-import br.com.six2six.fixturefactory.processor.HibernateProcessor;
+import br.com.six2six.fixturefactory.processor.Processor;
 import br.com.yacatecuhtli.AbstractApplicationSpec;
-import org.hibernate.Session;
+import jakarta.persistence.Embeddable;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.TestEntityManager;
+import org.springframework.boot.jpa.test.autoconfigure.TestEntityManager;
 
 import java.util.List;
 
@@ -15,29 +15,34 @@ public abstract class AbstractRepositorySpec extends AbstractApplicationSpec {
     protected TestEntityManager entityManager;
 
     protected <T> T createPersistedObject(Class<T> entity, String template) {
-        return Fixture.from(entity).uses(new HibernateProcessor(getHibernateSession())).gimme(template);
+        return Fixture.from(entity).uses(entityManagerProcessor()).gimme(template);
     }
 
     protected <T> List<T> createPersistedObjectList(Class<T> entity, String template, int quantity) {
-        return Fixture.from(entity).uses(new HibernateProcessor(getHibernateSession())).gimme(quantity, template);
+        return Fixture.from(entity).uses(entityManagerProcessor()).gimme(quantity, template);
     }
 
     protected <E> E getObject(Class<E> entity, Integer entityId) {
-        return getHibernateSession().get(entity, entityId);
+        return entityManager.getEntityManager().find(entity, entityId);
     }
 
     protected <E> void persist(E entity) {
-        getHibernateSession().persist(entity);
+        entityManager.getEntityManager().persist(entity);
     }
 
     protected <E> void persist(List<E> entityList) {
         for (E entity : entityList) {
-            getHibernateSession().persist(entity);
+            entityManager.getEntityManager().persist(entity);
         }
     }
 
-    private Session getHibernateSession() {
-        return entityManager.getEntityManager().unwrap(Session.class);
+    // fixture-factory's HibernateProcessor calls Session.save, which Hibernate 7 removed
+    private Processor entityManagerProcessor() {
+        return value -> {
+            if (!value.getClass().isAnnotationPresent(Embeddable.class)) {
+                entityManager.getEntityManager().persist(value);
+            }
+        };
     }
 
 }

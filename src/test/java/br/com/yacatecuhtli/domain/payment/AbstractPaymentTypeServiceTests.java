@@ -1,25 +1,27 @@
 package br.com.yacatecuhtli.domain.payment;
 
+import org.springframework.context.annotation.Import;
 import br.com.yacatecuhtli.core.AbstractRepositorySpec;
 import br.com.yacatecuhtli.domain.payment.terms.PaymentTermsConverter;
 import br.com.yacatecuhtli.domain.payment.terms.PaymentTermsValidator;
-import org.springframework.boot.test.mock.mockito.SpyBean;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
+@Import({PaymentTypeValidator.class, PaymentTermsValidator.class, PaymentTermsConverter.class, PaymentTypeConverter.class, PaymentTypeService.class})
 public abstract class AbstractPaymentTypeServiceTests extends AbstractRepositorySpec {
 
-    @SpyBean
+    @MockitoSpyBean
     protected PaymentTypeValidator paymentTypeValidator;
 
-    @SpyBean
+    @MockitoSpyBean
     protected PaymentTermsValidator paymentTermsValidator;
 
-    @SpyBean
+    @MockitoSpyBean
     protected PaymentTermsConverter paymentTermsConverter;
 
-    @SpyBean
+    @MockitoSpyBean
     protected PaymentTypeConverter paymentTypeConverter;
 
-    @SpyBean
+    @MockitoSpyBean
     protected PaymentTypeService paymentTypeService;
 
 }

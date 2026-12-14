@@ -1,33 +1,32 @@
 package br.com.yacatecuhtli.domain.entry.revert;
 
+import org.springframework.context.annotation.Import;
+import org.hamcrest.MatcherAssert;
 import br.com.yacatecuhtli.domain.account.balance.AbstractAccountBalanceServiceTests;
 import br.com.yacatecuhtli.domain.entry.Entry;
 import br.com.yacatecuhtli.domain.entry.EntryConverter;
 import br.com.yacatecuhtli.domain.entry.EntryType;
 import br.com.yacatecuhtli.template.EntryTemplateLoader;
 import org.hamcrest.Matchers;
-import org.junit.Assert;
-import org.junit.Test;
-import org.junit.runner.RunWith;
+import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.autoconfigure.orm.jpa.DataJpaTest;
-import org.springframework.boot.test.mock.mockito.SpyBean;
-import org.springframework.test.context.junit4.SpringRunner;
+import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
+import org.springframework.test.context.bean.override.mockito.MockitoSpyBean;
 
-@RunWith(SpringRunner.class)
 @DataJpaTest
+@Import({ReversedEntryValidator.class, EntryConverter.class, EntryReversalConverter.class, ReversedEntryService.class})
 public class RevertedEntryServiceTests extends AbstractAccountBalanceServiceTests {
 
-    @SpyBean
+    @MockitoSpyBean
     protected ReversedEntryValidator reversedEntryValidator;
 
-    @SpyBean
+    @MockitoSpyBean
     protected EntryConverter entryConverter;
 
-    @SpyBean
+    @MockitoSpyBean
     protected EntryReversalConverter entryReversalConverter;
 
-    @SpyBean
+    @MockitoSpyBean
     protected ReversedEntryService reversedEntryService;
 
     @Autowired
@@ -40,20 +39,20 @@ public class RevertedEntryServiceTests extends AbstractAccountBalanceServiceTest
         reversedEntryService.reverse(payload);
         ReversedEntry reversedEntry = reversedEntryRepository.findByReverseId(reverseEntry.getId());
 
-        Assert.assertThat(reversedEntry, Matchers.notNullValue());
-        Assert.assertThat(reversedEntry.getReverse(), Matchers.notNullValue());
-        Assert.assertThat(reversedEntry.getReverse().getReversedAt(), Matchers.notNullValue());
-        Assert.assertThat(reversedEntry.getReversed(), Matchers.notNullValue());
-        Assert.assertThat(reversedEntry.getReversed().getReversedAt(), Matchers.notNullValue());
+        MatcherAssert.assertThat(reversedEntry, Matchers.notNullValue());
+        MatcherAssert.assertThat(reversedEntry.getReverse(), Matchers.notNullValue());
+        MatcherAssert.assertThat(reversedEntry.getReverse().getReversedAt(), Matchers.notNullValue());
+        MatcherAssert.assertThat(reversedEntry.getReversed(), Matchers.notNullValue());
+        MatcherAssert.assertThat(reversedEntry.getReversed().getReversedAt(), Matchers.notNullValue());
 
-        Assert.assertThat(reversedEntry.getReversed().getType(), Matchers.equalTo(EntryType.getReverseType(reverseEntry.getType())));
-        Assert.assertThat(reversedEntry.getReversed().getAccount(), Matchers.equalTo(reverseEntry.getAccount()));
-        Assert.assertThat(reversedEntry.getReversed().getPaymentType(), Matchers.equalTo(reverseEntry.getPaymentType()));
+        MatcherAssert.assertThat(reversedEntry.getReversed().getType(), Matchers.equalTo(EntryType.getReverseType(reverseEntry.getType())));
+        MatcherAssert.assertThat(reversedEntry.getReversed().getAccount(), Matchers.equalTo(reverseEntry.getAccount()));
+        MatcherAssert.assertThat(reversedEntry.getReversed().getPaymentType(), Matchers.equalTo(reverseEntry.getPaymentType()));
 
-        Assert.assertThat(reversedEntry.getReversed().getGrossValue(), Matchers.equalTo(reverseEntry.getGrossValue()));
-        Assert.assertThat(reversedEntry.getReversed().getNetValue(), Matchers.equalTo(reverseEntry.getNetValue()));
-        Assert.assertThat(reversedEntry.getReversed().getAddition(), Matchers.equalTo(reverseEntry.getAddition()));
-        Assert.assertThat(reversedEntry.getReversed().getDiscount(), Matchers.equalTo(reverseEntry.getDiscount()));
+        MatcherAssert.assertThat(reversedEntry.getReversed().getGrossValue(), Matchers.equalTo(reverseEntry.getGrossValue()));
+        MatcherAssert.assertThat(reversedEntry.getReversed().getNetValue(), Matchers.equalTo(reverseEntry.getNetValue()));
+        MatcherAssert.assertThat(reversedEntry.getReversed().getAddition(), Matchers.equalTo(reverseEntry.getAddition()));
+        MatcherAssert.assertThat(reversedEntry.getReversed().getDiscount(), Matchers.equalTo(reverseEntry.getDiscount()));
     }
 
 }

@@ -14,6 +14,7 @@ import br.com.yacatecuhtli.domain.entry.EntryType;
 import br.com.yacatecuhtli.domain.payment.PaymentType;
 import br.com.yacatecuhtli.domain.payment.PaymentTypeJson;
 
+import java.util.Date;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.concurrent.TimeUnit;
@@ -48,7 +49,7 @@ public class EntryTemplateLoader extends AbstractTemplateLoader {
         Fixture.of(Entry.class).addTemplate(VALID_ENTRY_TEMPLATE, validRule);
 
         Rule executedRule = new Rule(baseRule, entityRule);
-        executedRule.add("executedAt", executedRule.sequence(() -> FAKER.date().past(1, TimeUnit.HOURS)));
+        executedRule.add("executedAt", executedRule.sequence(() -> Date.from(FAKER.timeAndDate().past(1, TimeUnit.HOURS))));
         Fixture.of(Entry.class).addTemplate(VALID_EXECUTED_ENTRY_TEMPLATE, executedRule);
 
         Rule jsonRule = new Rule();
