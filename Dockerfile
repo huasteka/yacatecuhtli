@@ -13,6 +13,8 @@ RUN mvn -B clean package -DskipTests
 FROM eclipse-temurin:25-jre-alpine
 
 ENV APP_HOME=/home/yacatecuhtli/app
+# Default only: override with -e SPRING_PROFILES_ACTIVE=prod. The dev profile drops and recreates all tables.
+ENV SPRING_PROFILES_ACTIVE=dev
 
 WORKDIR ${APP_HOME}
 
@@ -20,4 +22,4 @@ COPY --from=build /build/target/yacatecuhtli-*.jar app.jar
 
 EXPOSE 9703
 
-CMD ["java", "-Dspring.profiles.active=dev", "-jar", "app.jar"]
+CMD ["java", "-jar", "app.jar"]

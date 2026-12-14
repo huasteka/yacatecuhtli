@@ -35,16 +35,15 @@ that configures the application context with parameters you can find at the [doc
 Only for a `prod` database created by the Spring Boot 1.5 version. Its Flyway history is in a `schema_version` table that
 current Flyway cannot use, so the application stops with `Found non-empty schema(s) "public" but no schema history table`.
 
-> **Warning:** the Docker image forces the `dev` profile with a system property, so `SPRING_PROFILES_ACTIVE=prod` is
-> ignored. `dev` **drops and recreates all tables**. With the image, always replace its command, as in step 3.
+> **Warning:** the Docker image runs the `dev` profile unless `SPRING_PROFILES_ACTIVE` says otherwise, and `dev`
+> **drops and recreates all tables**. Set `SPRING_PROFILES_ACTIVE=prod` on every run against data you want to keep.
 
 1. Move the data to a supported PostgreSQL (dump with the old server, restore into the new one) and keep the dump.
 2. Check that `SELECT version, success FROM schema_version;` returns `1.0.0 | t`, which shows that `V1.0.0` was applied.
    Then set the old history aside: `ALTER TABLE schema_version RENAME TO schema_version_flyway3;`
 3. Start the application **once** with the `prod` profile, its usual `prod` variables, and
    `SPRING_FLYWAY_BASELINE_ON_MIGRATE=true` plus `SPRING_FLYWAY_BASELINE_VERSION=1.0.0`. With the image, pass them all
-   as environment variables, including `SPRING_PROFILES_ACTIVE=prod`, and override the command:
-   `docker run -e SPRING_PROFILES_ACTIVE=prod ... <image> java -jar app.jar`. Confirm that the log says
+   as environment variables, including `SPRING_PROFILES_ACTIVE=prod`. Confirm that the log says
    `The following 1 profile is active: "prod"`.
 4. Remove both variables. Left in place, they would silently skip `V1.0.0` on any other non-empty database.
 
