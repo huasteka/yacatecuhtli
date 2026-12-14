@@ -37,7 +37,9 @@ public class TransferredEntryControllerTests extends AbstractControllerSpec {
         String result = getJsonMapper().writeValueAsString(JsonResponseFactory.create(transferredEntryJson));
         getMvc().perform(MockMvcRequestBuilders.post("/api/transfers").contentType(getContentType()).content(json))
                 .andExpect(MockMvcResultMatchers.status().isCreated())
-                .andExpect(MockMvcResultMatchers.content().json(result));
+                .andExpect(MockMvcResultMatchers.content().json(result))
+                // dates are part of the API contract: epoch milliseconds, not ISO strings
+                .andExpect(MockMvcResultMatchers.jsonPath("$.attributes.transferredAt").isNumber());
     }
 
 }
