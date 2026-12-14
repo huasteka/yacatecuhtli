@@ -11,7 +11,7 @@ jobs:
     docker:
       # Specify the version you desire here
       # See: https://circleci.com/developer/images/image/cimg/base
-      - image: cimg/openjdk:8.0.322
+      - image: cimg/openjdk:25.0.5
     
     environment:
       JACOCO_SOURCE_PATH: src/main/java

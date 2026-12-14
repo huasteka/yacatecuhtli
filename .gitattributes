@@ -1,0 +1,2 @@
+# Shell scripts must keep LF endings to run inside Linux containers
+mvnw text eol=lf

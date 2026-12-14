@@ -1,0 +1,9 @@
+.git
+target/
+node/
+node_modules/
+src/main/resources/static/*
+!src/main/resources/static/.gitkeep
+.claude/
+.env
+.env.*
