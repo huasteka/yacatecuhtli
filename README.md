@@ -4,14 +4,14 @@
 [![Maintainability](https://api.codeclimate.com/v1/badges/c9de92281b03967cc886/maintainability)](https://codeclimate.com/github/huasteka/yacatecuhtli/maintainability)
 [![Test Coverage](https://api.codeclimate.com/v1/badges/c9de92281b03967cc886/test_coverage)](https://codeclimate.com/github/huasteka/yacatecuhtli/test_coverage)
 
-Yacatecuhtli is an open source lightweight financial management API developed with [Spring Boot](https://projects.spring.io/spring-boot).
+Yacatecuhtli is an open source lightweight financial management API developed with [Spring Boot](https://spring.io/projects/spring-boot).
 
 ## Setup
 
 The minimum requirements are:
 
-- [PostgreSQL](http://www.postgresql.org) (>= 9.3)
-- [Java JDK 8](http://www.oracle.com/technetwork/java/javase/downloads/index.html)
+- [PostgreSQL](https://www.postgresql.org) (>= 14)
+- [Java JDK 25](https://adoptium.net)
 
 ## Installation
 
@@ -28,7 +28,7 @@ The deployable artifact will be created at `target` directory.
 ## Configuration
 
 Yacatecuhtli uses Spring Boot which has a configuration file located at `src/main/resources/application.properties` 
-that configures the application context with parameters you can find at the [documentation](http://docs.spring.io/spring-boot/docs/current/reference/html/common-application-properties.html)
+that configures the application context with parameters you can find at the [documentation](https://docs.spring.io/spring-boot/appendix/application-properties/)
 
 ## Tests
 

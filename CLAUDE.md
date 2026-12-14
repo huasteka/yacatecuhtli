@@ -4,11 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-Yacatecuhtli is a financial management REST API on **Spring Boot 1.5.3 / Java 8** (Maven, Lombok, JPA/Hibernate, PostgreSQL, Flyway, JWT auth). Spring Boot 1.5-era APIs apply: `repository.findOne(id)`, `repository.delete(id)`, `new PageRequest(page, size)`, JUnit 4 + `SpringRunner`.
+Yacatecuhtli is a financial management REST API on **Spring Boot 4.2 / Java 25** (Maven, Lombok, JPA/Hibernate, PostgreSQL, Flyway, JWT auth). Current APIs apply: `jakarta.*`, `repository.findById(id)`, `repository.deleteById(id)`, `PageRequest.of(page, size)`, Jackson 3 (`tools.jackson.databind`; annotations stay in `com.fasterxml.jackson.annotation`), JUnit Jupiter.
 
 ## Commands
 
-Use the Maven wrapper (`./mvnw` in bash, `mvnw` on Windows cmd). The `frontend-maven-plugin` downloads Node and runs `npm install` (which generates apiDoc) on every build; pass `-Dskip.npm` to skip it, as CI and the Dockerfile do.
+Use the Maven wrapper (`./mvnw` in bash, `mvnw` on Windows cmd). The `frontend-maven-plugin` downloads Node and runs `npm install` (which generates apiDoc) on every build; pass `-Dskip.npm` to skip it, as CI does (the Dockerfile runs it, so the docs end up in the jar). Building needs JDK 25; without one on the host, run Maven in `maven:3.9-eclipse-temurin-25`.
 
 ```sh
 ./mvnw test -Dskip.npm                                        # all tests (+ JaCoCo XML at target/site/jacoco/jacoco.xml)
@@ -19,12 +19,13 @@ Use the Maven wrapper (`./mvnw` in bash, `mvnw` on Windows cmd). The `frontend-m
 npm run apidoc                                                 # regenerate API docs into src/main/resources/static (gitignored)
 ```
 
-Running requires a PostgreSQL database via env vars `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`; `prod` also needs `APPLICATION_JWT_SECRET_KEY`. Tests need no external services: `src/test/resources/application.properties` uses in-memory HSQLDB with `ddl-auto=create-drop`.
+Running requires a PostgreSQL database via env vars `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME`, `SPRING_DATASOURCE_PASSWORD`; `prod` also needs `APPLICATION_JWT_SECRET_KEY` (at least 32 bytes) and listens on 8080, since only `application-dev.properties` sets 9703. Tests need no external services: `src/test/resources/application.properties` uses in-memory HSQLDB with `ddl-auto=create-drop`.
 
 ## Profiles and schema
 
 - `dev`: Hibernate `create-drop`, Flyway off.
 - `prod`: Flyway on (`src/main/resources/db/migration`), `ddl-auto=none`. Entity changes for production need a new Flyway migration (`V<version>__<desc>.sql`).
+- JSON keeps the Jackson 2 format (dates as epoch milliseconds) through `spring.jackson.*` settings; IDs come from the single `hibernate_sequence` through the `legacy` naming strategy. `src/test/resources/application.properties` replaces the main file, so change both.
 
 ## Architecture
 
@@ -53,9 +54,9 @@ Generic CRUD layer in `core/` built on "ports" (interfaces in `core/port`) and "
 ## Tests
 
 Tests live under `src/test/java` mirroring the main packages, one style per base class:
-- `*ControllerTests`: `@WebMvcTest(value = XController.class, secure = false)` + `AbstractControllerSpec` (MockMvc, `@MockBean` service).
-- `*RepositoryTests` / `*ServiceTests` / `*ServiceValidationTests`: `@DataJpaTest` + `AbstractRepositorySpec` (HSQLDB, `createPersistedObject`). Each module has an `Abstract*ServiceTests` declaring `@SpyBean`s for its validator, converter and service.
-- Test data comes from Fixture Factory templates in `br.com.yacatecuhtli.template` (`*TemplateLoader`, using JavaFaker), loaded in `AbstractApplicationSpec.setUp()`. Use `createObject(Class, TEMPLATE)` / `createObjectList(...)`. A new entity/JSON type needs a template loader there.
+- `*ControllerTests`: `@WebMvcTest` (excluding `ConverterPort` components) + `@AutoConfigureMockMvc(addFilters = false)` + `AbstractControllerSpec` (MockMvc, `@MockitoBean` service).
+- `*RepositoryTests` / `*ServiceTests` / `*ServiceValidationTests`: `@DataJpaTest` + `AbstractRepositorySpec` (HSQLDB, `createPersistedObject`). Each module has an `Abstract*ServiceTests` declaring `@MockitoSpyBean`s for its validator, converter and service, plus an `@Import` of the same classes.
+- Test data comes from Fixture Factory templates in `br.com.yacatecuhtli.template` (`*TemplateLoader`, using Datafaker), loaded in `AbstractApplicationSpec.setUp()`. Use `createObject(Class, TEMPLATE)` / `createObjectList(...)`. A new entity/JSON type needs a template loader there.
 
 ## Claude Code setup
 

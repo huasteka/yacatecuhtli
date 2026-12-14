@@ -12,7 +12,7 @@ If the field list or the relations are unclear, ask before writing code.
 
 ## Main code (`src/main/java/br/com/yacatecuhtli/domain/<package>/`)
 
-1. **`X.java`**: `@Entity @Table`, extends `TimestampEntity<XJson>` (gives id/version/timestamps columns), `@ToString(callSuper = true) @EqualsAndHashCode(callSuper = true)`. `@Getter @Id @GeneratedValue private Integer id;`, then Lombok `@Getter @Setter` per field. Relations use `@ManyToOne(fetch = FetchType.LAZY, ...)`. `toJson()` uses `XJson.builder()`. Map relations null-safely: `Optional.ofNullable(this.rel).orElseGet(Rel::new).toJson()`.
+1. **`X.java`**: `@Entity @Table`, extends `TimestampEntity<XJson>` (gives id/version/timestamps columns), `@ToString(callSuper = true) @EqualsAndHashCode(callSuper = true)`. `@Getter @Id @GeneratedValue private Integer id;` (JPA annotations come from `jakarta.persistence`), then Lombok `@Getter @Setter` per field. Relations use `@ManyToOne(fetch = FetchType.LAZY, ...)`. `toJson()` uses `XJson.builder()`. Map relations null-safely: `Optional.ofNullable(this.rel).orElseGet(Rel::new).toJson()`.
 2. **`XJson.java`**: `@Data @Builder @NoArgsConstructor @AllArgsConstructor @ToString @EqualsAndHashCode @JsonIgnoreProperties(ignoreUnknown = true)`, implements `JsonRepresentation`, `protected` fields. Relations are the other module's `*Json` type. Add `hasX()` helpers that the validator uses.
 3. **`XConverter.java`**: `@Component`, extends `JsonConverter<XJson, X>`. `convert()` creates the entity and delegates to `update()`. For relations use `updateRelationship(otherRepository, source.getOther(), target::setOther)`.
 4. **`XValidator.java`**: `@Component`, extends `CrudValidator<XJson>`. Implement `executeValidation(json)` and `exists(id)`. Each rule builds a `BusinessRuleException`, adds codes with `addMessage(code)` or `addMessage(() -> condition, code)`, and **must end with `.throwException()`**. Check uniqueness by excluding the same id (see `ensureThatNameIsUnique` in `PaymentTypeValidator`).
@@ -32,13 +32,13 @@ If the field list or the relations are unclear, ask before writing code.
 Mirror `domain/payment/` and `template/PaymentTypeTemplateLoader.java`:
 
 12. **`template/XTemplateLoader.java`**: extends `AbstractTemplateLoader`, `public static final String VALID_X_TEMPLATE = "valid";`. Define a `Rule` for both `X` and `XJson` (with `FAKER`, `uniqueRandom` for unique fields, `one(Other.class, OtherTemplateLoader.VALID_..._TEMPLATE)` for relations).
-13. **`domain/<package>/AbstractXServiceTests.java`**: extends `AbstractRepositorySpec`, with `@SpyBean` for the validator, converter, service (and any nested validators/converters).
-14. **`XControllerTests`**: `@RunWith(SpringRunner.class) @WebMvcTest(value = {XController.class}, secure = false)`, extends `AbstractControllerSpec`, `@MockBean XService`. Cover GET list (with `currentPage`/`pageSize`), GET by id, POST (201), PUT (204), DELETE (204).
-15. **`XServiceTests`**: `@RunWith(SpringRunner.class) @DataJpaTest`, extends `AbstractXServiceTests`. Cover list, findOne, save, update, destroy.
-16. **`XServiceValidationTests`**: `@Test(expected = BusinessRuleException.class)` per validation rule, plus a delete of a missing id.
+13. **`domain/<package>/AbstractXServiceTests.java`**: extends `AbstractRepositorySpec`, with `@MockitoSpyBean` for the validator, converter, service (and any nested validators/converters), and `@Import` listing those same classes on the class: `@DataJpaTest` does not scan them, and `@MockitoSpyBean` only wraps beans that already exist.
+14. **`XControllerTests`**: `@WebMvcTest(value = XController.class, excludeFilters = @ComponentScan.Filter(type = FilterType.ASSIGNABLE_TYPE, classes = ConverterPort.class))` plus `@AutoConfigureMockMvc(addFilters = false)`, extends `AbstractControllerSpec`, `@MockitoBean XService`. Serialize expected payloads with `getJsonMapper()`. Cover GET list (with `currentPage`/`pageSize`), GET by id, POST (201), PUT (204), DELETE (204).
+15. **`XServiceTests`**: `@DataJpaTest`, extends `AbstractXServiceTests`. Cover list, findOne, save, update, destroy.
+16. **`XServiceValidationTests`**: `assertThrows(BusinessRuleException.class, ...)` per validation rule, plus a delete of a missing id.
 17. **`XRepositoryTests`**: only when the repository declares custom queries.
 
-Use the Spring Boot 1.5 / JUnit 4 APIs: `new PageRequest(...)`, `repository.findOne(id)`, `Assert.assertThat` with Hamcrest `Matchers`.
+Use the Spring Boot 4 / JUnit Jupiter APIs: `PageRequest.of(...)`, `repository.findById(id)`, `org.junit.jupiter.api.Test`, `MatcherAssert.assertThat` with Hamcrest `Matchers`.
 
 ## Finish
 
