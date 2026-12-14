@@ -29,3 +29,7 @@ node_modules/
 
 ### Claude Code ###
 .claude/.last-green-tests
+
+### Local notes ###
+DIAGNOSTIC.md
+UPDATE_PLAN.md

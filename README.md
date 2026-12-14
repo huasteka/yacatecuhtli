@@ -30,6 +30,17 @@ The deployable artifact will be created at `target` directory.
 Yacatecuhtli uses Spring Boot which has a configuration file located at `src/main/resources/application.properties` 
 that configures the application context with parameters you can find at the [documentation](https://docs.spring.io/spring-boot/appendix/application-properties/)
 
+## Upgrading an existing database
+
+Only for a `prod` database created by the Spring Boot 1.5 version. Its Flyway history is in a `schema_version` table that
+current Flyway cannot use, so the application stops with `Found non-empty schema(s) "public" but no schema history table`.
+
+1. Move the data to a supported PostgreSQL (dump with the old server, restore into the new one).
+2. Check that the database holds only this service's tables, then set the old history aside:
+   `ALTER TABLE schema_version RENAME TO schema_version_flyway3;`
+3. Start the application **once** with `SPRING_FLYWAY_BASELINE_ON_MIGRATE=true` and `SPRING_FLYWAY_BASELINE_VERSION=1.0.0`.
+4. Remove both variables. Left in place, they would silently skip `V1.0.0` on any other non-empty database.
+
 ## Tests
 
 To execute all tests, open a terminal and execute:
