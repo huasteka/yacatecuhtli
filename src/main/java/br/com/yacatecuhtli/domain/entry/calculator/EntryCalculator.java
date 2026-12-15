@@ -10,9 +10,6 @@ import br.com.yacatecuhtli.domain.entry.EntryMessageCode;
 import br.com.yacatecuhtli.domain.entry.execute.EntryExecutionJson;
 
 public class EntryCalculator {
-
-	public static final BigDecimal ONE_HUNDRED = BigDecimal.TEN.multiply(BigDecimal.TEN);
-
 	private Entry entry;
 
 	public EntryCalculator(Entry entry) {
@@ -78,7 +75,8 @@ public class EntryCalculator {
 	}
 
 	private BigDecimal convertPercentageToDecimal(BigDecimal percentageValue) {
-		return coalesce(percentageValue).divide(ONE_HUNDRED, 2, RoundingMode.HALF_EVEN);
+		// Exact: rounding the rate itself would turn 2.5% into 2%
+		return coalesce(percentageValue).movePointLeft(2);
 	}
 
 	private BigDecimal coalesce(BigDecimal value) {
