@@ -18,15 +18,17 @@ public class RequestPagination implements PaginationPort {
 
     protected static final Integer DEFAULT_CURRENT_PAGE = 0;
 
+    protected static final Integer MAX_PAGE_SIZE = 100;
+
     protected Integer pageSize;
 
     protected Integer currentPage;
 
     public Integer getPageSize() {
-        return pageSize == null ? DEFAULT_PAGE_SIZE : pageSize;
+        return pageSize == null ? DEFAULT_PAGE_SIZE : Math.clamp(pageSize, 1, MAX_PAGE_SIZE);
     }
 
     public Integer getCurrentPage() {
-        return currentPage == null ? DEFAULT_CURRENT_PAGE : currentPage;
+        return currentPage == null ? DEFAULT_CURRENT_PAGE : Math.max(currentPage, 0);
     }
 }

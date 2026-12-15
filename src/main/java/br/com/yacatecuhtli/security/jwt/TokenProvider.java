@@ -11,8 +11,6 @@ import java.util.stream.Collectors;
 
 import jakarta.annotation.Resource;
 
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -23,14 +21,11 @@ import org.springframework.stereotype.Component;
 
 import br.com.yacatecuhtli.core.service.DateService;
 import io.jsonwebtoken.security.Keys;
-import io.jsonwebtoken.security.SignatureException;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 
 @Component
 public class TokenProvider {
-
-    private final Logger log = LoggerFactory.getLogger(TokenProvider.class);
 
     private static final String AUTHORITIES_KEY = "auth";
 
@@ -86,16 +81,6 @@ public class TokenProvider {
         User principal = new User(userId.toString(), "", authorities);
 
         return new UsernamePasswordAuthenticationToken(principal, "", authorities);
-    }
-
-    public boolean validateToken(String authToken) {
-        try {
-            Jwts.parser().verifyWith(this.getSigningKey()).build().parseSignedClaims(authToken);
-            return true;
-        } catch (SignatureException e) {
-            log.info("Invalid JWT signature: " + e.getMessage());
-            return false;
-        }
     }
 
     public byte[] getSecretKey() {

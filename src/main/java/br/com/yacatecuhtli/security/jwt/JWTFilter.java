@@ -1,6 +1,6 @@
 package br.com.yacatecuhtli.security.jwt;
 
-import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.JwtException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.core.Authentication;
@@ -42,13 +42,13 @@ public class JWTFilter extends GenericFilterBean {
                 return;
             }
             String jwt = resolveToken(httpServletRequest);
-            if (StringUtils.hasText(jwt) && this.tokenProvider.validateToken(jwt)) {
+            if (StringUtils.hasText(jwt)) {
                 Authentication authentication = this.tokenProvider.getAuthentication(jwt);
                 SecurityContextHolder.getContext().setAuthentication(authentication);
             }
             filterChain.doFilter(servletRequest, servletResponse);
-        } catch (ExpiredJwtException eje) {
-            LOGGER.info("Security exception for user {} - {}", eje.getClaims().getSubject(), eje.getMessage());
+        } catch (JwtException e) {
+            LOGGER.info("Rejected token: {}", e.getMessage());
             ((HttpServletResponse) servletResponse).setStatus(HttpServletResponse.SC_UNAUTHORIZED);
         }
     }
