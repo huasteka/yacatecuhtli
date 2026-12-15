@@ -12,7 +12,8 @@ import java.math.BigDecimal;
 import java.util.Optional;
 
 @Entity
-@Table
+@Table(uniqueConstraints = @UniqueConstraint(
+        name = "uk_account_balance_month", columnNames = {"account_id", "year", "month"}))
 @ToString(callSuper = true)
 @EqualsAndHashCode(callSuper = true)
 public class AccountBalance extends VersionedEntity<AccountBalanceJson> {
