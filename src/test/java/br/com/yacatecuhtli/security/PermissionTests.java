@@ -22,6 +22,7 @@ import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
@@ -48,6 +49,9 @@ public class PermissionTests {
     public void shouldRejectARequestWithoutATokenOrASession() throws Exception {
         mvc.perform(get("/api/accounts")).andExpect(status().isUnauthorized());
         mvc.perform(as(get("/api/accounts"))).andExpect(status().isUnauthorized());
+        // the UI has to be able to read the refusal
+        mvc.perform(get("/api/accounts").header("Origin", "http://ui.test"))
+                .andExpect(header().string("Access-Control-Allow-Origin", "*"));
     }
 
     @Test
