@@ -34,6 +34,9 @@ that configures the application context with parameters you can find at the [doc
 Only for a `prod` database created by the Spring Boot 1.5 version. Its Flyway history is in a `schema_version` table that
 current Flyway cannot use, so the application stops with `Found non-empty schema(s) "public" but no schema history table`.
 
+> Every `/api` request needs a permission such as `finance.account.read`, which zacatzontli writes to Redis under
+> `auth::<user_id>`. Set `REDIS_URL` (default `redis://localhost:6379`). No entry is a 401, a missing permission a 403.
+
 > **Note:** the Docker image runs the `prod` profile unless `SPRING_PROFILES_ACTIVE` says otherwise. The `dev`
 > profile lets Hibernate alter the tables and signs tokens with a public key: keep it to your own machine.
 

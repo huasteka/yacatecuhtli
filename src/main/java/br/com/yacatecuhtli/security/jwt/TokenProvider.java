@@ -2,32 +2,30 @@ package br.com.yacatecuhtli.security.jwt;
 
 import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.Collection;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import java.util.List;
 
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
-import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Component;
 
+import br.com.yacatecuhtli.security.PermissionStore;
 import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.Resource;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 
 @Component
 public class TokenProvider {
 
-    private static final String AUTHORITIES_KEY = "auth";
-
     @Value("${application.jwt.secret-key}")
     private String secretKey;
+
+    @Resource
+    private PermissionStore permissionStore;
 
     public Authentication getAuthentication(String token) {
         Claims claims = Jwts.parser()
@@ -36,18 +34,16 @@ public class TokenProvider {
                 .parseSignedClaims(token)
                 .getPayload();
 
-        Object authoritiesList = claims.get(AUTHORITIES_KEY);
-        Collection<? extends GrantedAuthority> authorities = Optional.ofNullable(authoritiesList)
-                .map(auth -> Arrays.asList(auth.toString().split(",")))
-                .orElseGet(ArrayList::new)
-                .stream()
-                .map(SimpleGrantedAuthority::new)
-                .collect(Collectors.toList());
+        String userId = claims.get("user_id").toString();
 
-        Object userId = claims.get("user_id");
-        User principal = new User(userId.toString(), "", authorities);
-
-        return new UsernamePasswordAuthenticationToken(principal, "", authorities);
+        // without a session in Redis the token alone is not enough
+        return permissionStore.permissionsFor(userId)
+                .map(permissions -> {
+                    List<SimpleGrantedAuthority> authorities = permissions.stream().map(SimpleGrantedAuthority::new).toList();
+                    User principal = new User(userId, "", authorities);
+                    return new UsernamePasswordAuthenticationToken(principal, "", authorities);
+                })
+                .orElse(null);
     }
 
     public byte[] getSecretKey() {
