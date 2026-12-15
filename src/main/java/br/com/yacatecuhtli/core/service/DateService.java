@@ -15,8 +15,4 @@ public class DateService implements SystemTimeInterface {
         return Date.from(Instant.now());
     }
 
-    public Date addSecondsToDate(Date date, long secondsToAdd) {
-        return new Date(date.getTime() + (secondsToAdd * 1000));
-    }
-
 }

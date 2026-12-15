@@ -5,11 +5,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.Date;
 import java.util.Optional;
 import java.util.stream.Collectors;
 
-import jakarta.annotation.Resource;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -19,7 +17,6 @@ import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.User;
 import org.springframework.stereotype.Component;
 
-import br.com.yacatecuhtli.core.service.DateService;
 import io.jsonwebtoken.security.Keys;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
@@ -31,36 +28,6 @@ public class TokenProvider {
 
     @Value("${application.jwt.secret-key}")
     private String secretKey;
-
-    @Value("${application.jwt.token-validity-in-seconds}")
-    private long tokenValidityInSeconds;
-
-    @Value("${application.jwt.token-validity-in-seconds-for-remember-me}")
-    private long tokenValidityInSecondsForRememberMe;
-
-    @Resource
-    private DateService dateService;
-
-    public String createToken(Authentication authentication, Boolean rememberMe) {
-        String authorities = authentication.getAuthorities().stream()
-                .map(GrantedAuthority::getAuthority)
-                .collect(Collectors.joining(","));
-
-        Date now = dateService.getNow();
-        Date validity;
-        if (rememberMe) {
-            validity = dateService.addSecondsToDate(now, this.tokenValidityInSecondsForRememberMe);
-        } else {
-            validity = dateService.addSecondsToDate(now, this.tokenValidityInSeconds);
-        }
-
-        return Jwts.builder()
-                .subject(authentication.getName())
-                .claim(AUTHORITIES_KEY, authorities)
-                .signWith(this.getSigningKey(), Jwts.SIG.HS512)
-                .expiration(validity)
-                .compact();
-    }
 
     public Authentication getAuthentication(String token) {
         Claims claims = Jwts.parser()

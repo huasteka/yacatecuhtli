@@ -25,13 +25,6 @@ public class DateServiceTests extends AbstractCoreSpec {
         MatcherAssert.assertThat(truncateMilliseconds(dateService.getNow()), Matchers.equalTo(truncateMilliseconds(now)));
     }
 
-    @Test
-    public void shouldAddSecondsToDate() {
-        Date now = new Date(System.currentTimeMillis());
-        Date oneHourAhead = applyToDate(now, (calendar) -> calendar.add(Calendar.SECOND, 3600));
-        MatcherAssert.assertThat(dateService.addSecondsToDate(now, 3600), Matchers.equalTo(oneHourAhead));
-    }
-
     private Date applyToDate(Date object, Consumer<Calendar> apply) {
         Calendar calendar = Calendar.getInstance();
         calendar.setTime(object);

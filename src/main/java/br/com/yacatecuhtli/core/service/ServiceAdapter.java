@@ -4,7 +4,9 @@ import java.util.Optional;
 
 import jakarta.transaction.Transactional;
 
+import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 
 import br.com.yacatecuhtli.core.entity.EntityRepository;
 import br.com.yacatecuhtli.core.entity.PersistentEntity;
@@ -61,7 +63,8 @@ public abstract class ServiceAdapter<J extends JsonRepresentation, E extends Per
 
 	@Override
 	public JsonPagedResponse<J> findAll(Pageable pageable) {
-		return getPagedResponse(repository.findAll(pageable));
+		// without an order the database may repeat or skip rows between pages
+		return getPagedResponse(repository.findAll(PageRequest.of(pageable.getPageNumber(), pageable.getPageSize(), Sort.by("id"))));
 	}
 
 }

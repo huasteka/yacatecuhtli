@@ -34,8 +34,8 @@ that configures the application context with parameters you can find at the [doc
 Only for a `prod` database created by the Spring Boot 1.5 version. Its Flyway history is in a `schema_version` table that
 current Flyway cannot use, so the application stops with `Found non-empty schema(s) "public" but no schema history table`.
 
-> **Warning:** the Docker image runs the `dev` profile unless `SPRING_PROFILES_ACTIVE` says otherwise, and `dev`
-> **drops and recreates all tables**. Set `SPRING_PROFILES_ACTIVE=prod` on every run against data you want to keep.
+> **Note:** the Docker image runs the `prod` profile unless `SPRING_PROFILES_ACTIVE` says otherwise. The `dev`
+> profile lets Hibernate alter the tables and signs tokens with a public key: keep it to your own machine.
 
 1. Move the data to a supported PostgreSQL (dump with the old server, restore into the new one) and keep the dump.
 2. Check that `SELECT version, success FROM schema_version;` returns `1.0.0 | t`, which shows that `V1.0.0` was applied.

@@ -13,8 +13,10 @@ RUN mvn -B clean package -DskipTests
 FROM eclipse-temurin:25-jre-alpine
 
 ENV APP_HOME=/home/yacatecuhtli/app
-# Default only: override with -e SPRING_PROFILES_ACTIVE=prod. The dev profile lets Hibernate alter the tables.
-ENV SPRING_PROFILES_ACTIVE=dev
+# Safe by default: prod needs its own token secret. Compose asks for dev, where Hibernate alters the tables.
+# Only application-dev.properties sets the port, so set it here for every profile.
+ENV SPRING_PROFILES_ACTIVE=prod \
+    SERVER_PORT=9703
 
 WORKDIR ${APP_HOME}
 

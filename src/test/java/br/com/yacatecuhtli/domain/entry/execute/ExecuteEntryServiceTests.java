@@ -44,6 +44,23 @@ public class ExecuteEntryServiceTests extends AbstractAccountBalanceServiceTests
     }
 
     @Test
+    public void shouldKeepTheScheduledAdditionAndDiscountWhenTheRequestOmitsThem() {
+        Entry entry = createPersistedObject(ScheduledEntry.class, ScheduledEntryTemplateLoader.VALID_SCHEDULED_ENTRY_TEMPLATE).getEntry();
+        entry.setAddition(new BigDecimal("3.00"));
+        entry.setDiscount(new BigDecimal("2.00"));
+        BudgetCategory budgetCategory = createPersistedObject(BudgetCategory.class, BudgetCategoryTemplateLoader.VALID_BUDGET_CATEGORY_TEMPLATE);
+
+        EntryExecutionJson json = new EntryExecutionJson();
+        json.setBudgetCategoryId(budgetCategory.getId());
+        json.setEntryId(entry.getId());
+        executeEntryService.executeEntry(json);
+
+        Entry executed = getObject(Entry.class, entry.getId());
+        MatcherAssert.assertThat(executed.getAddition(), Matchers.equalTo(new BigDecimal("3.00")));
+        MatcherAssert.assertThat(executed.getDiscount(), Matchers.equalTo(new BigDecimal("2.00")));
+    }
+
+    @Test
     public void shouldExecuteEntry() {
         Entry entry = createPersistedObject(ScheduledEntry.class, ScheduledEntryTemplateLoader.VALID_SCHEDULED_ENTRY_TEMPLATE).getEntry();
         BudgetCategory budgetCategory = createPersistedObject(BudgetCategory.class, BudgetCategoryTemplateLoader.VALID_BUDGET_CATEGORY_TEMPLATE);

@@ -36,15 +36,14 @@ public class EntryCalculator {
 	public static CalculatedEntry processEntry(Entry entry, EntryExecutionJson entryExecution) {
 		EntryCalculator entryCalculator = new EntryCalculator(entry);
 		BigDecimal tax = entryCalculator.calculateTaxValue();
-		BigDecimal netValue = entryCalculator.calculateNetValue(
-				entryExecution.getAddition(),
-				entryExecution.getDiscount(), 
-				tax
-		);
+		// what the request leaves out stays as it was scheduled
+		BigDecimal addition = Optional.ofNullable(entryExecution.getAddition()).orElse(entry.getAddition());
+		BigDecimal discount = Optional.ofNullable(entryExecution.getDiscount()).orElse(entry.getDiscount());
+		BigDecimal netValue = entryCalculator.calculateNetValue(addition, discount, tax);
 		return CalculatedEntry.builder()
 				.entryId(entry.getId())
-				.addition(entryExecution.getAddition())
-				.discount(entryExecution.getDiscount())
+				.addition(addition)
+				.discount(discount)
 				.tax(tax)
 				.netValue(netValue)
 				.build();
