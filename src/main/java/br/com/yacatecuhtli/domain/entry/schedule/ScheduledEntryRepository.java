@@ -6,4 +6,6 @@ import org.springframework.stereotype.Repository;
 @Repository
 public interface ScheduledEntryRepository extends EntityRepository<ScheduledEntry> {
 
+    boolean existsByEntryId(Integer entryId);
+
 }

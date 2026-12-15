@@ -4,9 +4,11 @@ import java.util.Optional;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import br.com.yacatecuhtli.core.service.AbstractService;
 import br.com.yacatecuhtli.core.service.DateService;
+import br.com.yacatecuhtli.domain.account.balance.AccountBalanceService;
 import br.com.yacatecuhtli.domain.budget.category.BudgetCategoryRepository;
 import br.com.yacatecuhtli.domain.entry.Entry;
 import br.com.yacatecuhtli.domain.entry.EntryJson;
@@ -24,20 +26,26 @@ public class ExecuteEntryService extends AbstractService {
 
     protected DateService dateService;
 
+    protected AccountBalanceService accountBalanceService;
+
     @Autowired
     public ExecuteEntryService(
     		ExecuteEntryValidator executeEntryValidator, 
     		EntryRepository entryRepository,
 			BudgetCategoryRepository budgetCategoryRepository, 
-			DateService dateService
+			DateService dateService,
+            AccountBalanceService accountBalanceService
 	) {
+        this.accountBalanceService = accountBalanceService;
 		this.executeEntryValidator = executeEntryValidator;
 		this.entryRepository = entryRepository;
 		this.budgetCategoryRepository = budgetCategoryRepository;
 		this.dateService = dateService;
 	}
 
-	public EntryJson executeEntry(EntryExecutionJson entryExecution) {
+    // overrides the read-only transaction inherited from AbstractService
+    @Transactional
+    public EntryJson executeEntry(EntryExecutionJson entryExecution) {
         CalculatedEntry calculatedEntry = executeEntryValidator.validate(entryExecution);
         Entry entry = entryRepository.findById(calculatedEntry.getEntryId()).orElse(null);
         calculatedEntry.updateEntry(entry);
@@ -45,7 +53,9 @@ public class ExecuteEntryService extends AbstractService {
             entry.setCategory(budgetCategoryRepository.findById(entryExecution.getBudgetCategoryId()).orElse(null));
         }
         entry.setExecutedAt(Optional.ofNullable(entryExecution.getExecuteAt()).orElse(dateService.getNow()));
-        return entryRepository.save(entry).toJson();
+        entryRepository.save(entry);
+        accountBalanceService.performOperation(entry);
+        return entry.toJson();
     }
 
 }

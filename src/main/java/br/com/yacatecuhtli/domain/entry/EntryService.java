@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import br.com.yacatecuhtli.core.json.JsonPagedResponse;
 import br.com.yacatecuhtli.core.service.AbstractService;
 import br.com.yacatecuhtli.domain.account.balance.AccountBalanceService;
+import br.com.yacatecuhtli.domain.entry.calculator.EntryCalculator;
 
 @Service
 public class EntryService extends AbstractService {
@@ -50,18 +51,11 @@ public class EntryService extends AbstractService {
 
     private EntryJson singleOperation(EntryJson entryJson, EntryType type) {
         validate(entryJson, type);
-        Entry entry = entryRepository.save(entryConverter.convert(entryJson));
+        Entry entry = entryConverter.convert(entryJson);
+        EntryCalculator.priceNewEntry(entry);
+        entryRepository.save(entry);
         accountBalanceService.performOperation(entry);
         return entry.toJson();
-    }
-
-    @Transactional
-    public void batchOperation(List<EntryJson> entries, EntryType type) {
-        entries.stream().forEach(entryJson -> validate(entryJson, type));
-        List<Entry> result = entries.stream()
-                .map(entryConverter::convert)
-                .collect(Collectors.toList());
-        entryRepository.saveAll(result).forEach(accountBalanceService::performOperation);
     }
 
     private void validate(EntryJson entryJson, EntryType type) {

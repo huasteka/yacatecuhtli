@@ -54,9 +54,10 @@ public class ScheduledEntryValidator extends VoidValidator<ScheduledEntryJson> {
     private void ensureThatEntryIsValid(BusinessRuleException exception, ScheduledEntryJson scheduledEntry) {
         if (scheduledEntry.getEntry() == null) {
             exception.addMessage(ScheduledEntryMessageCode.SCHEDULED_ENTRY_ENTRY_IS_BLANK);
-        } else if (scheduledEntry.getEntry().getId() != null) {
-            ensureThatEntryWasNotExecutedOrReversed(exception, scheduledEntry);
         } else {
+            if (scheduledEntry.getEntry().getId() != null) {
+                ensureThatEntryWasNotExecutedOrReversed(exception, scheduledEntry);
+            }
             entryValidator.executeValidation(exception, scheduledEntry.getEntry());
         }
     }

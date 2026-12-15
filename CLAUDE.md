@@ -23,7 +23,7 @@ Running requires a PostgreSQL database via env vars `SPRING_DATASOURCE_URL`, `SP
 
 ## Profiles and schema
 
-- `dev`: Hibernate `create-drop`, Flyway off.
+- `dev`: Hibernate `update` (data survives restarts), Flyway off.
 - `prod`: Flyway on (`src/main/resources/db/migration`), `ddl-auto=none`. Entity changes for production need a new Flyway migration (`V<version>__<desc>.sql`).
 - JSON keeps the Jackson 2 format (dates as epoch milliseconds) through `spring.jackson.*` settings; IDs come from the single `hibernate_sequence` through the `legacy` naming strategy. `src/test/resources/application.properties` replaces the main file, so change both.
 

@@ -4,7 +4,9 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Optional;
 
+import br.com.yacatecuhtli.core.exception.BusinessRuleException;
 import br.com.yacatecuhtli.domain.entry.Entry;
+import br.com.yacatecuhtli.domain.entry.EntryMessageCode;
 import br.com.yacatecuhtli.domain.entry.execute.EntryExecutionJson;
 
 public class EntryCalculator {
@@ -15,6 +17,23 @@ public class EntryCalculator {
 
 	public EntryCalculator(Entry entry) {
 		this.entry = entry;
+	}
+
+	/**
+	 * A new entry from a client: only the server decides its net value and its
+	 * execution and reversal dates.
+	 */
+	public static void priceNewEntry(Entry entry) {
+		EntryCalculator calculator = new EntryCalculator(entry);
+		BigDecimal tax = calculator.calculateTaxValue();
+		BigDecimal netValue = calculator.calculateNetValue(entry.getAddition(), entry.getDiscount(), tax);
+		if (netValue.signum() < 0) {
+			throw new BusinessRuleException(EntryMessageCode.ENTRY_NET_VALUE_LESS_THAN_ZERO);
+		}
+		entry.setTax(tax);
+		entry.setNetValue(netValue);
+		entry.setExecutedAt(null);
+		entry.setReversedAt(null);
 	}
 
 	public static CalculatedEntry processEntry(Entry entry, EntryExecutionJson entryExecution) {

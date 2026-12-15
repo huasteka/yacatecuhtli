@@ -6,6 +6,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import br.com.yacatecuhtli.core.service.AbstractService;
 import br.com.yacatecuhtli.domain.entry.EntryType;
+import br.com.yacatecuhtli.domain.entry.calculator.EntryCalculator;
 
 @Service
 public class ScheduledEntryService extends AbstractService {
@@ -29,9 +30,14 @@ public class ScheduledEntryService extends AbstractService {
 
 	@Transactional
     public ScheduledEntryJson scheduleEntry(ScheduledEntryJson scheduledEntry, EntryType type) {
+        // the type comes from the endpoint, so set it before it gets validated
+        if (scheduledEntry.getEntry() != null) {
+            scheduledEntry.getEntry().setType(type);
+        }
         scheduledEntryValidator.validate(scheduledEntry);
-        scheduledEntry.getEntry().setType(type);
-        return scheduledEntryRepository.save(scheduledEntryConverter.convert(scheduledEntry)).toJson();
+        ScheduledEntry scheduled = scheduledEntryConverter.convert(scheduledEntry);
+        EntryCalculator.priceNewEntry(scheduled.getEntry());
+        return scheduledEntryRepository.save(scheduled).toJson();
     }
 
 }

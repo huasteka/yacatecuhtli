@@ -13,7 +13,7 @@ RUN mvn -B clean package -DskipTests
 FROM eclipse-temurin:25-jre-alpine
 
 ENV APP_HOME=/home/yacatecuhtli/app
-# Default only: override with -e SPRING_PROFILES_ACTIVE=prod. The dev profile drops and recreates all tables.
+# Default only: override with -e SPRING_PROFILES_ACTIVE=prod. The dev profile lets Hibernate alter the tables.
 ENV SPRING_PROFILES_ACTIVE=dev
 
 WORKDIR ${APP_HOME}

@@ -4,7 +4,12 @@ import org.springframework.context.annotation.Import;
 import org.hamcrest.MatcherAssert;
 import br.com.yacatecuhtli.domain.account.balance.AbstractAccountBalanceServiceTests;
 import br.com.yacatecuhtli.domain.budget.category.BudgetCategory;
+import br.com.yacatecuhtli.core.exception.BusinessRuleException;
 import br.com.yacatecuhtli.domain.entry.Entry;
+import br.com.yacatecuhtli.domain.entry.schedule.ScheduledEntry;
+import br.com.yacatecuhtli.template.ScheduledEntryTemplateLoader;
+
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import br.com.yacatecuhtli.template.BudgetCategoryTemplateLoader;
 import br.com.yacatecuhtli.template.EntryTemplateLoader;
 import br.com.yacatecuhtli.template.ExecuteEntryTemplateLoader;
@@ -25,9 +30,22 @@ public class ExecuteEntryServiceTests extends AbstractAccountBalanceServiceTests
     @MockitoSpyBean
     protected ExecuteEntryService executeEntryService;
 
+    // a deposit already moved the balance when it was made
+    @Test
+    public void shouldNotExecuteAnUnscheduledEntry() {
+        Entry entry = createPersistedObject(Entry.class, EntryTemplateLoader.VALID_ENTRY_TEMPLATE);
+        BudgetCategory budgetCategory = createPersistedObject(BudgetCategory.class, BudgetCategoryTemplateLoader.VALID_BUDGET_CATEGORY_TEMPLATE);
+
+        EntryExecutionJson json = createObject(EntryExecutionJson.class, ExecuteEntryTemplateLoader.VALID_EXECUTED_ENTRY_TEMPLATE);
+        json.setBudgetCategoryId(budgetCategory.getId());
+        json.setEntryId(entry.getId());
+
+        assertThrows(BusinessRuleException.class, () -> executeEntryService.executeEntry(json));
+    }
+
     @Test
     public void shouldExecuteEntry() {
-        Entry entry = createPersistedObject(Entry.class, EntryTemplateLoader.VALID_ENTRY_TEMPLATE);
+        Entry entry = createPersistedObject(ScheduledEntry.class, ScheduledEntryTemplateLoader.VALID_SCHEDULED_ENTRY_TEMPLATE).getEntry();
         BudgetCategory budgetCategory = createPersistedObject(BudgetCategory.class, BudgetCategoryTemplateLoader.VALID_BUDGET_CATEGORY_TEMPLATE);
 
         EntryExecutionJson json = createObject(EntryExecutionJson.class, ExecuteEntryTemplateLoader.VALID_EXECUTED_ENTRY_TEMPLATE);

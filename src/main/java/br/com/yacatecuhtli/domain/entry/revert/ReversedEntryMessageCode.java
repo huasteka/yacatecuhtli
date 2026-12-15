@@ -9,7 +9,9 @@ import lombok.Getter;
 public enum ReversedEntryMessageCode implements ErrorMessageCode {
 
     REVERSED_ENTRY_ENTRY_DOES_NOT_EXISTS("reversed-entry.entry.error.not-exists"),
-    REVERSED_ENTRY_ENTRY_CANNOT_BE_REVERSED("reversed-entry.entry.error.cannot-be-reversed");
+    REVERSED_ENTRY_ENTRY_CANNOT_BE_REVERSED("reversed-entry.entry.error.cannot-be-reversed"),
+    REVERSED_ENTRY_ENTRY_IS_TRANSFER("reversed-entry.entry.error.is-transfer"),
+    REVERSED_ENTRY_ENTRY_NOT_EXECUTED("reversed-entry.entry.error.not-executed");
 
     @Getter
     private String messageKey;

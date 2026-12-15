@@ -8,6 +8,7 @@ import br.com.yacatecuhtli.domain.entry.Entry;
 import br.com.yacatecuhtli.domain.entry.EntryRepository;
 import br.com.yacatecuhtli.domain.entry.calculator.CalculatedEntry;
 import br.com.yacatecuhtli.domain.entry.calculator.EntryCalculator;
+import br.com.yacatecuhtli.domain.entry.schedule.ScheduledEntryRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
@@ -20,8 +21,12 @@ public class ExecuteEntryValidator implements Validator<EntryExecutionJson, Calc
 
     protected BudgetCategoryRepository budgetCategoryRepository;
 
+    protected ScheduledEntryRepository scheduledEntryRepository;
+
     @Autowired
-    public ExecuteEntryValidator(EntryRepository entryRepository, BudgetCategoryRepository budgetCategoryRepository) {
+    public ExecuteEntryValidator(EntryRepository entryRepository, BudgetCategoryRepository budgetCategoryRepository,
+            ScheduledEntryRepository scheduledEntryRepository) {
+        this.scheduledEntryRepository = scheduledEntryRepository;
 		this.entryRepository = entryRepository;
 		this.budgetCategoryRepository = budgetCategoryRepository;
 	}
@@ -43,7 +48,8 @@ public class ExecuteEntryValidator implements Validator<EntryExecutionJson, Calc
             entry = entryRepository.findById(entryExecution.getEntryId()).orElse(null);
             if (entry == null) {
                 throw new BusinessRuleException(ExecuteEntryMessageCode.EXECUTE_ENTRY_ENTRY_DOES_NOT_EXISTS);
-            } else if (entry.getExecutedAt() != null) {
+            } else if (entry.getExecutedAt() != null || entry.getReversedAt() != null
+                    || !scheduledEntryRepository.existsByEntryId(entry.getId())) {
                 throw new BusinessRuleException(ExecuteEntryMessageCode.EXECUTE_ENTRY_NOT_AVAILABLE);
             }
         }

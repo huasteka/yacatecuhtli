@@ -40,6 +40,8 @@ public class EntryValidator extends VoidValidator<EntryJson> {
     public void executeValidation(BusinessRuleException exception, EntryJson entry) {
         ensureThatTypeIsNotBlank(exception, entry);
         ensureThatGrossValueIsGreaterThanZero(exception, entry);
+        ensureThatIsNotNegative(exception, entry.getAddition(), EntryMessageCode.ENTRY_ADDITION_LESS_THAN_ZERO);
+        ensureThatIsNotNegative(exception, entry.getDiscount(), EntryMessageCode.ENTRY_DISCOUNT_LESS_THAN_ZERO);
         ensureThatPaymentTypeIsAvailable(exception, entry);
         ensureThatAccountIsAvailable(exception, entry);
     }
@@ -55,6 +57,12 @@ public class EntryValidator extends VoidValidator<EntryJson> {
             exception.addMessage(EntryMessageCode.ENTRY_GROSS_VALUE_IS_BLANK);
         } else if (entry.getGrossValue().compareTo(BigDecimal.ZERO) <= 0) {
             exception.addMessage(EntryMessageCode.ENTRY_GROSS_VALUE_LESS_THAN_ZERO);
+        }
+    }
+
+    private void ensureThatIsNotNegative(BusinessRuleException exception, BigDecimal value, EntryMessageCode code) {
+        if (value != null && value.signum() < 0) {
+            exception.addMessage(code);
         }
     }
 

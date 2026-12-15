@@ -10,6 +10,13 @@ import br.com.yacatecuhtli.template.AccountTemplateLoader;
 import br.com.yacatecuhtli.template.EntryTemplateLoader;
 import br.com.yacatecuhtli.template.PaymentTypeTemplateLoader;
 import org.junit.jupiter.api.Test;
+
+import java.math.BigDecimal;
+import java.util.Date;
+
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.springframework.boot.data.jpa.test.autoconfigure.DataJpaTest;
 
 @DataJpaTest
@@ -71,6 +78,35 @@ public class EntryServiceValidationTests extends AbstractEntryServiceTests {
             payload.setAccount(unavailable);
             entryService.deposit(payload);
         });
+    }
+
+    @Test
+    public void shouldIgnoreTheValuesOnlyTheServerDecides() {
+        EntryJson payload = createValidEntry();
+        payload.setNetValue(new BigDecimal("999999"));
+        payload.setExecutedAt(new Date());
+
+        EntryJson saved = entryService.deposit(payload);
+
+        assertNotEquals(0, payload.getNetValue().compareTo(saved.getNetValue()));
+        assertTrue(saved.getNetValue().compareTo(saved.getGrossValue().add(saved.getAddition())) <= 0);
+        assertNull(saved.getExecutedAt());
+    }
+
+    @Test
+    public void shouldNotSaveIfNetValueWouldBeNegative() {
+        EntryJson payload = createValidEntry();
+        payload.setDiscount(payload.getGrossValue().add(payload.getAddition()).add(BigDecimal.ONE));
+
+        assertThrows(BusinessRuleException.class, () -> entryService.deposit(payload));
+    }
+
+    @Test
+    public void shouldNotSaveNegativeAdditionOrDiscount() {
+        EntryJson payload = createValidEntry();
+        payload.setDiscount(BigDecimal.ONE.negate());
+
+        assertThrows(BusinessRuleException.class, () -> entryService.deposit(payload));
     }
 
     private EntryJson createValidEntry() {
