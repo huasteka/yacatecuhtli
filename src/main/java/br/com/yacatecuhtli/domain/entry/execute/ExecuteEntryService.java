@@ -14,6 +14,7 @@ import br.com.yacatecuhtli.domain.entry.Entry;
 import br.com.yacatecuhtli.domain.entry.EntryJson;
 import br.com.yacatecuhtli.domain.entry.EntryRepository;
 import br.com.yacatecuhtli.domain.entry.calculator.CalculatedEntry;
+import br.com.yacatecuhtli.security.CurrentUser;
 
 @Service
 public class ExecuteEntryService extends AbstractService {
@@ -53,6 +54,7 @@ public class ExecuteEntryService extends AbstractService {
             entry.setCategory(budgetCategoryRepository.findById(entryExecution.getBudgetCategoryId()).orElse(null));
         }
         entry.setExecutedAt(Optional.ofNullable(entryExecution.getExecuteAt()).orElse(dateService.getNow()));
+        entry.setExecutedBy(CurrentUser.id());
         entryRepository.save(entry);
         accountBalanceService.performOperation(entry);
         return entry.toJson();

@@ -6,6 +6,7 @@ import br.com.yacatecuhtli.domain.account.Account;
 import br.com.yacatecuhtli.domain.budget.category.BudgetCategory;
 import br.com.yacatecuhtli.domain.entry.calculator.EntryCalculator;
 import br.com.yacatecuhtli.domain.payment.PaymentType;
+import br.com.yacatecuhtli.security.CurrentUser;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
@@ -82,6 +83,22 @@ public class Entry extends VersionedEntity<EntryJson> {
     @Column(length = 500)
     private String description;
 
+    /** Who created it: the signed-in user, or the one behind the order. */
+    @Getter
+    @Setter
+    private Integer userId;
+
+    /** Who executed it, when it was scheduled. */
+    @Getter
+    @Setter
+    private Integer executedBy;
+
+    /** The order event that created it, if one did. */
+    @Getter
+    @Setter
+    @Column(length = 60, unique = true)
+    private String sourceKey;
+
     @Getter
     @Setter
     @ManyToOne(fetch = FetchType.LAZY)
@@ -106,6 +123,8 @@ public class Entry extends VersionedEntity<EntryJson> {
     public EntryJson toJson() {
         return EntryJson.builder()
                 .id(this.id)
+                .userId(this.userId)
+                .executedBy(this.executedBy)
                 .code(this.code)
                 .issuedAt(this.issuedAt)
                 .executedAt(this.executedAt)
@@ -125,6 +144,7 @@ public class Entry extends VersionedEntity<EntryJson> {
     @PrePersist
     protected void onCreate() {
         this.issuedAt = SystemTime.INSTANCE.getNow();
+        this.userId = CurrentUser.id();
     }
 
 }

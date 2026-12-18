@@ -21,6 +21,12 @@ public class EntryJson implements JsonRepresentation {
 
     protected Integer id;
 
+    /** Read only: the converter ignores it. */
+    protected Integer userId;
+
+    /** Read only: the converter ignores it. */
+    protected Integer executedBy;
+
     protected String code;
 
     protected Date issuedAt;

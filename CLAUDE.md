@@ -51,6 +51,8 @@ Generic CRUD layer in `core/` built on "ports" (interfaces in `core/port`) and "
 
 **Security**: stateless JWT (`security/jwt`); `/api/**` requires authentication, `/` is public.
 
+**Order events**: `domain/order` consumes `finance.orders` (`SPRING_RABBITMQ_*`): a sale deposits, a purchase withdraws, a cancel reverses the entry. `Entry.sourceKey` makes redelivery harmless; a message that fails is dead-lettered. Queue names and arguments must match `huitzilopochtli`'s publisher. `Entry.userId` is set from the signed-in user in `@PrePersist` (the order's user for events), `executedBy` on execution.
+
 ## Tests
 
 Tests live under `src/test/java` mirroring the main packages, one style per base class:

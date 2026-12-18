@@ -17,6 +17,8 @@
 /**
  * @apiDefine ResponseEntryJson
  * @apiSuccess {Number} attributes.id
+ * @apiSuccess {Number} attributes.userId who created it
+ * @apiSuccess {Number} attributes.executedBy who executed a scheduled entry
  * @apiSuccess {String="DEPOSIT","WITHDRAW"} attributes.type
  * @apiSuccess {String} attributes.code
  * @apiSuccess {Number} attributes.grossValue
